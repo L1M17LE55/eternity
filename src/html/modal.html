@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <title>Eternity Modal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 48px 0;
+        z-index: -1;
+        border-radius: 16px;
+        background:
+          url('https://raw.githubusercontent.com/L1M17LE55/eternity/refs/heads/<?= branch ?>/assets/modal-background.webp');
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+      }
+    }
+
+    header h1 {
+      margin: 16px;
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-align: center;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 0 6px rgba(255, 255, 255, 1);
+    }
+
+    main {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      width: 100%;
+      min-height: 0;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      text-align: center;
+      color: rgba(255, 255, 255, 1);
+      text-shadow: -2px 2px 4px rgba(0, 0, 0, 1);
+    }
+
+    .frosted-glass {
+      position: relative;
+      isolation: isolate;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: radial-gradient(circle at center,
+            rgba(0, 0, 0, 0.3) 0%,
+            rgba(0, 0, 0, 0) 100%);
+        backdrop-filter: blur(4px);
+        mask-image: linear-gradient(to right,
+            transparent 0%,
+            black 10%,
+            black 90%,
+            transparent 100%);
+      }
+    }
+
+    #message {
+      width: 82%;
+      margin: 0 auto;
+      padding: 8px 24px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-gutter: stable both-edges;
+      text-align: center;
+      white-space: pre-line;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    #details {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 8px;
+      width: 82%;
+      margin: 8px auto 24px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-gutter: stable both-edges;
+      scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+      font-size: 12px;
+
+      &:not(:has(> :not([hidden]))) {
+        display: none;
+      }
+
+      .untransferred-tab {
+        font-size: inherit;
+        font-weight: inherit;
+        text-transform: uppercase;
+      }
+
+      .untransferred-achievements {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 48px;
+        gap: 2px 12px;
+        padding: 4px 24px;
+        text-align: left;
+
+        .name {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .row {
+          font-size: 11px;
+          color: rgba(255, 255, 255, 0.8);
+        }
+      }
+
+      .version-tabs {
+        display: grid;
+        justify-content: center;
+        padding: 4px 24px;
+        font-size: 13px;
+        text-align: left;
+      }
+    }
+
+    footer {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 48px;
+
+      #spinner {
+        position: absolute;
+        width: 36px;
+        height: 36px;
+        animation: spin 1.5s linear infinite;
+      }
+
+      .button-container {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        width: 100%;
+
+        #ok {
+          grid-column: 2;
+        }
+
+        #copy {
+          grid-column: 3;
+          justify-self: end;
+        }
+      }
+
+      button {
+        width: 88px;
+        padding: 4px 4px 6px 4px;
+        border: none;
+        border-radius: 16px;
+        background-color: rgba(175, 142, 193, 0.7);
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #ffffff;
+        text-shadow: 0 0 6px #ffffff;
+        cursor: pointer;
+        transition: 0.25s ease;
+
+        &:hover {
+          background-color: rgba(175, 142, 193, 0.9);
+          text-shadow:
+            0 0 2px rgba(255, 255, 255, 1),
+            0 0 6px rgba(255, 255, 255, 1),
+            0 0 12px rgba(255, 255, 255, 1);
+        }
+
+        &:active {
+          background-color: rgba(175, 142, 193, 1);
+          transform: scale(0.95);
+        }
+      }
+    }
+
+    @keyframes spin {
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+
+  <style>
+    .ember-container {
+      position: absolute;
+      inset: 0 0 48px 0;
+      border-radius: 16px;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+
+      .ember {
+        position: absolute;
+        left: var(--x);
+        top: var(--y);
+        width: 7px;
+        height: 7px;
+        border-radius: 100%;
+        background: #fff3b0;
+        box-shadow:
+          0 0 6px 2px rgba(255, 170, 40, 0.9),
+          0 0 12px 4px rgba(255, 95, 10, 0.6);
+        animation: float var(--t) ease-in infinite;
+        animation-delay: var(--d);
+      }
+    }
+
+    @keyframes float {
+      0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(calc(var(--s) * 0.6));
+      }
+
+      20% {
+        opacity: 1;
+      }
+
+      70% {
+        opacity: 0.85;
+      }
+
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), -140px) scale(calc(var(--s) * 0.2));
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <div id="method-data" data-payload="<?= payload ?>"></div>
+
+  <div class="ember-container">
+    <span class="ember" style="--x: 15%; --y: 78%; --d: 0s;    --t: 4.5s; --dx: -18px; --s: 1.25;"></span>
+    <span class="ember" style="--x: 20%; --y: 82%; --d: -0.9s; --t: 4.5s; --dx: 14px;  --s: 0.5;"></span>
+    <span class="ember" style="--x: 16%; --y: 75%; --d: -1.8s; --t: 4.5s; --dx: -10px; --s: 1.0;"></span>
+    <span class="ember" style="--x: 21%; --y: 84%; --d: -2.7s; --t: 4.5s; --dx: 20px;  --s: 0.65;"></span>
+    <span class="ember" style="--x: 18%; --y: 73%; --d: -3.6s; --t: 4.5s; --dx: 6px;   --s: 0.45;"></span>
+
+    <span class="ember" style="--x: 84%; --y: 78%; --d: -0.4s;  --t: 4.8s; --dx: 18px;  --s: 1.2;"></span>
+    <span class="ember" style="--x: 79%; --y: 82%; --d: -1.36s; --t: 4.8s; --dx: -14px; --s: 0.55;"></span>
+    <span class="ember" style="--x: 85%; --y: 75%; --d: -2.32s; --t: 4.8s; --dx: 12px;  --s: 0.95;"></span>
+    <span class="ember" style="--x: 80%; --y: 84%; --d: -3.28s; --t: 4.8s; --dx: -18px; --s: 0.45;"></span>
+    <span class="ember" style="--x: 82%; --y: 73%; --d: -4.24s; --t: 4.8s; --dx: 8px;   --s: 0.8;"></span>
+  </div>
+
+  <header>
+    <h1 id="title"></h1>
+  </header>
+
+  <main>
+    <p id="message" class="frosted-glass"></p>
+    <div id="details"></div>
+  </main>
+
+  <footer>
+    <svg id="spinner" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314.09 314.09">
+      <path fill="#af8ec1" d="M270,217.38l0,0a127.47,127.47,0,0,1-160.49,57.53c.77.05,43.6,2.93,57.78-7.87,0,0-69.5-8.18-68.47-83.46,0,0,8.51,14.64,23.84,14.64s25.89-18.39,25.89-36.45-21.46-41.22-45.65-41.22S38.61,141.08,47.78,221.07A127.39,127.39,0,0,1,80.21,56.12C79.26,57.54,55.83,92.51,58,110c0,0,42-56,106.57-17.28,0,0-17,0-24.65,13.26s2.9,31.62,18.51,40.69,46.43,2.15,58.58-18.76S231.57,62,157.81,29.71h.05A127.36,127.36,0,0,1,283.55,136.58c-.62-1.17-20.39-38.71-36.9-45.1.42.93,28.88,63.79-35.34,102,0,0,8-14.92,0-28s-29.22-12.45-44.61-3-23.9,39.85-11.26,60.47S206.61,267,270,217.38Z"/>
+    </svg>
+
+    <div class="button-container">
+      <button id="ok" hidden>OK</button>
+      <button id="copy" hidden>Copy</button>
+    </div>
+  </footer>
+
+  <script>
+    const STATUSES = {
+      // Loading
+      'updateTracker': {
+        title: 'Updating...',
+        message: `This should take less than a minute.\nPlease don't close this pop-up.`
+      },
+      'importProgress': {
+        title: 'Importing...',
+        message: `This should take less than a minute.\nPlease don't close this pop-up.`
+      },
+      // Update
+      'update:successful': {
+        title: 'Your tracker was updated',
+        message: 'All your achievements were successfully transferred.'
+      },
+      'update:successful-with-warnings': {
+        title: 'Your tracker was updated',
+        message: `Some achievements couldn't be transferred. `
+          + 'Please check them off in your tracker manually. '
+          + 'You can copy them for reference.',
+        untransferredAchievements: true
+      },
+      'update:no-updates-available': {
+        title: 'Your tracker is up to date',
+        message: 'Come back to check for updates later.'
+      },
+      // Import
+      'import:successful': {
+        title: 'Your progress was imported',
+        message: 'All your achievements were successfully transferred.'
+      },
+      'import:successful-with-warnings': {
+        title: 'Your progress was imported',
+        message: `Some achievements couldn't be transferred. `
+          + 'Please check them off in your tracker manually. '
+          + 'You can copy them for reference.',
+        untransferredAchievements: true
+      },
+      'import:no-import-data-available': {
+        title: 'No achievements found',
+        message: 'Make sure both of your spreadsheets follow the layout:'
+          + 'checkboxes in column A, achievement names in column B.'
+      },
+      'import:no-valid-tabs-in-current': {
+        title: 'No tabs found',
+        message: 'Your tracker has no tabs to import progress into. '
+          + 'Make sure the tabs in both spreadsheets have these names:',
+        versionTabs: true
+      },
+      'import:no-valid-tabs-in-source': {
+        title: 'No tabs found',
+        message: 'Your old checklist has no tabs to import progress from. '
+          + 'Make sure the tabs in both spreadsheets have these names:',
+        versionTabs: true
+      }
+    }
+
+    const { method, args } = JSON.parse(document.getElementById('method-data').dataset.payload)
+
+    const title = document.getElementById('title')
+    const message = document.getElementById('message')
+    const details = document.getElementById('details')
+    const spinner = document.getElementById('spinner')
+    const okButton = document.getElementById('ok')
+    const copyButton = document.getElementById('copy')
+
+    title.textContent = STATUSES[method].title
+    message.textContent = STATUSES[method].message
+
+    function renderUntransferredAchievements(untransferredAchievements) {
+      const tabs = new Map()
+
+      untransferredAchievements.forEach(({ tabName, srcRow, achievement }) => {
+        if (!tabs.has(tabName)) {
+          tabs.set(tabName, [])
+        }
+
+        tabs.get(tabName).push({ achievement, srcRow })
+      })
+
+      tabs.forEach((achievements, tab) => {
+        const tabHeader = document.createElement('h2')
+        tabHeader.className = 'untransferred-tab frosted-glass'
+        tabHeader.textContent = tab
+
+        const achievementContainer = document.createElement('div')
+        achievementContainer.className = 'untransferred-achievements frosted-glass'
+
+        achievements.forEach(({ achievement, srcRow }) => {
+          const nameSpan = document.createElement('span')
+          nameSpan.className = 'name'
+          nameSpan.textContent = achievement
+
+          const rowSpan = document.createElement('span')
+          rowSpan.className = 'row'
+          rowSpan.textContent = `row ${srcRow}`
+
+          achievementContainer.append(nameSpan, rowSpan)
+        })
+
+        details.append(tabHeader, achievementContainer)
+      })
+    }
+
+    function renderVersionTabs(versionTabs) {
+      const tabList = document.createElement('div')
+      tabList.className = 'version-tabs frosted-glass'
+
+      versionTabs.forEach((tabName) => {
+        tabList.append(tabName)
+        tabList.append(document.createElement('br'))
+      })
+
+      details.append(tabList)
+    }
+
+    okButton.addEventListener('click', () => {
+      google.script.host.close()
+    })
+
+    copyButton.addEventListener('click', () => {
+      const lines = [...details.querySelectorAll('.untransferred-tab, .name')].map((el) => {
+        if (el.classList.contains('untransferred-tab')) {
+          return el.textContent
+        }
+
+        const row = el.nextElementSibling.textContent
+        return `${el.textContent} (${row})`
+      })
+
+      navigator.clipboard.writeText(lines.join('\n'))
+    })
+
+    google.script.run
+      .withSuccessHandler((result) => {
+        const statusKey = `${result.op}:${result.status}`
+        const status = STATUSES[statusKey]
+
+        title.textContent = status.title
+        message.textContent = status.message
+
+        if (status.untransferredAchievements) {
+          renderUntransferredAchievements(result.untransferredAchievements)
+          copyButton.hidden = false
+        }
+
+        if (status.versionTabs) {
+          renderVersionTabs(result.versionTabs)
+        }
+
+        spinner.setAttribute('hidden', '')
+        okButton.hidden = false
+      })
+      .withFailureHandler((error) => {
+        title.textContent = 'Something went wrong :('
+        message.textContent = error.message
+
+        spinner.setAttribute('hidden', '')
+        okButton.hidden = false
+      })
+      .invoke(method, ...args)
+  </script>
+
+</body>
+
+</html>
