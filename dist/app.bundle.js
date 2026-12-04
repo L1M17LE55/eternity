@@ -326,8 +326,7 @@ var App = (() => {
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Cinzel&family=Cinzel+Decorative&family=Zen+Kaku+Gothic+New:wght@400;500&family=Orbitron&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel&family=Cinzel+Decorative&family=Zen+Kaku+Gothic+New:wght@400;500&family=Orbitron&display=swap">
 
   <style>
     * {
@@ -415,20 +414,16 @@ var App = (() => {
       content: "";
       width: 100%;
       height: 2px;
-      background: linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0.15) 0%,
-        rgba(255, 255, 255, 0.85) 50%,
-        rgba(255, 255, 255, 0.15) 100%
-      );
+      background: linear-gradient(to bottom,
+          rgba(255, 255, 255, 0.15) 0%,
+          rgba(255, 255, 255, 0.85) 50%,
+          rgba(255, 255, 255, 0.15) 100%);
       box-shadow: 0 0 6px rgba(255, 255, 255, 1);
-      mask-image: linear-gradient(
-        to right,
-        transparent 0%,
-        black 20%,
-        black 80%,
-        transparent 100%
-      );
+      mask-image: linear-gradient(to right,
+          transparent 0%,
+          black 20%,
+          black 80%,
+          transparent 100%);
       mask-size: 160% 100%;
       mask-position: center;
       mask-repeat: no-repeat;
@@ -463,13 +458,11 @@ var App = (() => {
       padding: 8px 20px;
       background: rgba(0, 0, 0, 0.1);
       backdrop-filter: blur(4px);
-      mask-image: linear-gradient(
-        to right,
-        transparent 0%,
-        black 10%,
-        black 90%,
-        transparent 100%
-      );
+      mask-image: linear-gradient(to right,
+          transparent 0%,
+          black 10%,
+          black 90%,
+          transparent 100%);
       font-family: 'Zen Kaku Gothic New', sans-serif;
       font-size: 12px;
       font-weight: 400;
@@ -507,7 +500,10 @@ var App = (() => {
       top: -20px;
       width: 11px;
       height: 7px;
-      background: linear-gradient(135deg, #fff2f9 0%, #ffc2e6 65%, #f495ce 100%);
+      background: linear-gradient(135deg,
+          #fff2f9 0%,
+          #ffc2e6 65%,
+          #f495ce 100%);
       border-radius: 80% 15% 75% 25% / 75% 25% 80% 15%;
       box-shadow: 0 0 6px 1px rgba(255, 175, 230, 0.4);
       transform-style: preserve-3d;
@@ -735,35 +731,35 @@ var App = (() => {
 
   <p id="result">Loading...</p>
 
-  <script>
-    const { method, args } = JSON.parse(document.getElementById('method-data').dataset.payload)
-
-    google.script.run
-      .withSuccessHandler((result) => {
-        document.getElementById('result').textContent
-          = JSON.stringify(result, null, 2)
-      })
-      .withFailureHandler((error) => {
-        document.getElementById('result').textContent = error.message
-      })
-      .invoke(method, ...args)
-  </script>
-
 </body>
 
+<script>
+  const { method, args } = JSON.parse(document.getElementById('method-data').dataset.payload)
+  const STATUS_MESSAGES = {
+    'update:successful': {
+      message: 'Your tracker was successfully updated!'
+    },
+    'update:successful-with-warnings': {
+      message: \`Your tracker was updated, but some achievement progress wasn't transferred.\`,
+      showWarnings: true
+    },
+    'import:successful': {
+      message: 'Your progress was successully imported!'
+    }
+  }
+
+  google.script.run
+    .withSuccessHandler((result) => {
+      document.getElementById('result').textContent
+        = JSON.stringify(result, null, 2)
+    })
+    .withFailureHandler((error) => {
+      document.getElementById('result').textContent = error.message
+    })
+    .invoke(method, ...args)
+</script>
+
 </html>
-
-<!-- if (oldTrackerId === TEMPLATE_TRACKER_ID) {
-  throw new Error('Oops! :( You pasted a link to the template. '
-    + 'Please try again and paste a link to your old checklist.')
-}
-
-const currentTracker = SpreadsheetApp.getActiveSpreadsheet()
-
-if (oldTrackerId === currentTracker.getId()) {
-  throw new Error('Oops! :( You pasted a link to your current tracker. '
-    + 'Please try again and paste a link to your old checklist.')
-} -->
 `;
 
   // src/ui.js
