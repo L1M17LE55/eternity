@@ -65,7 +65,9 @@ export default defineConfig([
     },
     rules: {
       ...stylisticRules,
-      "html/indent": ["error", 2, { "tagChildrenIndent": { "html": 0 } }]
+      "@stylistic/indent": "off",
+      "html/indent": ["error", 2, { "tagChildrenIndent": { "html": 0 } }],
+      "html/attrs-newline": "off"
     }
   }
 ]);
