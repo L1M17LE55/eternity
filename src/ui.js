@@ -17,7 +17,7 @@ export function showModal(method, ...args) {
   const html = template.evaluate()
     .setWidth(560)
     .setHeight(350)
-  SpreadsheetApp.getUi().showModalDialog(html, 'Update tracker')
+  SpreadsheetApp.getUi().showModalDialog(html, '\u200B')
 }
 
 export function showImportPrompt() {
