@@ -704,7 +704,7 @@ var App = (() => {
     const template = HtmlService.createTemplate(modal_default);
     template.payload = JSON.stringify({ method, args });
     const html = template.evaluate().setWidth(560).setHeight(350);
-    const title = "\u200A".repeat(180) + "\u221E" + "\u200A".repeat(180);
+    const title = "\u200A".repeat(175) + "\u221E" + "\u200A".repeat(175);
     SpreadsheetApp.getUi().showModalDialog(html, title);
   }
   function showImportPrompt() {
