@@ -17,7 +17,7 @@ export function showModal(method, ...args) {
   const html = template.evaluate()
     .setWidth(560)
     .setHeight(350)
-  SpreadsheetApp.getUi().showModalDialog(html, '\u200B')
+  SpreadsheetApp.getUi().showModalDialog(html, '          ∞')
 }
 
 export function showImportPrompt() {
@@ -25,7 +25,7 @@ export function showImportPrompt() {
 
   while (true) {
     const response = ui.prompt(
-      'Transfer your progress',
+      'Import progress',
       'Paste a link to your old Wonders of the World checklist:',
       ui.ButtonSet.OK_CANCEL
     )
@@ -54,6 +54,6 @@ export function showImportPrompt() {
       continue
     }
 
-    return showModal('executeImportProgress', trackerId)
+    return showModal('importProgress', trackerId)
   }
 }

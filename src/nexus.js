@@ -99,26 +99,26 @@ function purgeNexusAndUpdate_() {
   )
 }
 
-function updateTracker() {
-  return app().ui.showModal('executeUpdateTracker')
+function showUpdateModal() {
+  return app().ui.showModal('updateTracker')
 }
 
-function executeUpdateTracker() {
+function updateTracker() {
   return app().engine.updateTracker()
 }
 
-function importProgress() {
+function showImportPrompt() {
   return app().ui.showImportPrompt()
 }
 
-function executeImportProgress(trackerId) {
+function importProgress(trackerId) {
   return app().engine.importProgress(trackerId)
 }
 
 return {
   bootstrapApp,
+  showUpdateModal,
   updateTracker,
-  executeUpdateTracker,
-  importProgress,
-  executeImportProgress
+  showImportPrompt,
+  importProgress
 }

@@ -40,12 +40,22 @@
 
   <div id="method-data" data-payload="<?= payload ?>"></div>
 
+  <header>
+    <h1></h1>
+  </header>
+
   <p id="result">Loading...</p>
 
 </body>
 
 <script>
   const { method, args } = JSON.parse(document.getElementById('method-data').dataset.payload)
+
+  const HEADERS = {
+    updateTracker: 'Updating...',
+    importProgress: 'Importing...'
+  }
+
   const STATUS_MESSAGES = {
     // Update
     'update:successful': {
