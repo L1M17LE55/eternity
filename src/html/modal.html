@@ -43,6 +43,7 @@
       flex-direction: column;
       align-items: center;
       gap: 4px;
+      padding: 12px;
       margin: 0 auto;
       font-family: 'Zen Kaku Gothic New', sans-serif;
       font-size: 13px;
@@ -67,8 +68,8 @@
     }
 
     .spinner {
-      width: 48px;
-      height: 48px;
+      width: 32px;
+      height: 32px;
       animation: spin 2.5s linear infinite;
     }
 
@@ -97,10 +98,6 @@
 
   <div id="method-data" data-payload="<?= payload ?>"></div>
 
-  <header>
-    <h1></h1>
-  </header>
-
   <div class="message">Loading...</div>
 
   <div class="spinner-container">
@@ -112,12 +109,15 @@
 </body>
 
 <script>
-  const { method, args } = JSON.parse(document.getElementById('method-data').dataset.payload)
-
-  const HEADERS = {
+  const LOADING_MESSAGES = {
     updateTracker: 'Updating...',
     importProgress: 'Importing...'
   }
+
+  const { method, args } = JSON.parse(document.getElementById('method-data').dataset.payload)
+
+  const messageElement = document.getElementById('message')
+  messageElement.textContent = LOADING_MESSAGES[method]
 
   const STATUS_MESSAGES = {
     // Update
