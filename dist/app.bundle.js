@@ -704,7 +704,7 @@ var App = (() => {
     const template = HtmlService.createTemplate(modal_default);
     template.payload = JSON.stringify({ method, args });
     const html = template.evaluate().setWidth(560).setHeight(350);
-    SpreadsheetApp.getUi().showModalDialog(html, "\xA0\xA0\xA0\xA0\u221E");
+    SpreadsheetApp.getUi().showModalDialog(html, "\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u221E\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A\u200A");
   }
   function showImportPrompt() {
     const ui = SpreadsheetApp.getUi();
