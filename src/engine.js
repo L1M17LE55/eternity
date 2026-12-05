@@ -72,7 +72,7 @@ export function updateTracker() {
     return {
       op: 'update',
       status: 'successful-with-warnings',
-      warnings: untransferredAchievements
+      untransferredAchievements
     }
   }
 
@@ -107,7 +107,8 @@ export function importProgress(sourceTrackerId) {
   if (sourceTabs.length === 0) {
     return {
       op: 'import',
-      status: 'no-valid-tabs-in-source'
+      status: 'no-valid-tabs-in-source',
+      versionTabs
     }
   }
 
@@ -117,7 +118,8 @@ export function importProgress(sourceTrackerId) {
   if (currentTabs.length === 0) {
     return {
       op: 'import',
-      status: 'no-valid-tabs-in-current'
+      status: 'no-valid-tabs-in-current',
+      versionTabs
     }
   }
 
@@ -136,7 +138,7 @@ export function importProgress(sourceTrackerId) {
     return {
       op: 'import',
       status: 'successful-with-warnings',
-      warnings: untransferredAchievements
+      untransferredAchievements
     }
   }
 

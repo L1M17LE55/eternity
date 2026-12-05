@@ -14,20 +14,23 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      background-color: #ffffff;
       overflow: hidden;
     }
 
     body {
-      box-sizing: border-box;
-      padding-bottom: 48px;
-      background-image:
-        url('https://raw.githubusercontent.com/L1M17LE55/eternity/refs/heads/dev/assets/modal-background.webp');
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      background-clip: content-box;
-      background-origin: content-box;
+      position: relative;
+      isolation: isolate;
+    }
+
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 48px 0;
+
+      background:
+        url('https://raw.githubusercontent.com/L1M17LE55/eternity/refs/heads/dev/assets/modal-background.webp') center / cover no-repeat;
+
+      z-index: -1;
     }
   </style>
 
@@ -44,22 +47,58 @@
 <script>
   const { method, args } = JSON.parse(document.getElementById('method-data').dataset.payload)
   const STATUS_MESSAGES = {
+    // Update
     'update:successful': {
-      message: 'Your tracker was successfully updated!'
+      message: 'Your tracker was successfully updated.'
     },
     'update:successful-with-warnings': {
-      message: `Your tracker was updated, but some achievement progress wasn't transferred.`,
-      showWarnings: true
+      message: `Your tracker was updated, but some achievement progress wasn't transferred. `
+        + 'Please check off the following achievements in your tracker manually:',
+      untransferredAchievements: true
     },
+    'update:no-updates-available': {
+      message: 'Your tracker is up to date.'
+    },
+    // Import
     'import:successful': {
-      message: 'Your progress was successully imported!'
+      message: 'Your progress was successfully imported.'
+    },
+    'import:successful-with-warnings': {
+      message: `Your progress was imported, but some achievement progress wasn't transferred. `
+        + 'Please check off the following achievements in your tracker manually:',
+      untransferredAchievements: true
+    },
+    'import:no-import-data-available': {
+      message: `Your old checklist doesn't have any progress to import. `
+        + 'Please make sure that the structure of both spreadsheets matches the template '
+        + '(checkboxes in column A, achievement names in column B).'
+    },
+    'import:no-valid-tabs-in-current': {
+      message: `Your tracker doesn't have any compatible tabs to import progress into. `
+        + 'Please make sure that the tabs in both of your spreadsheets have the following names:',
+      versionTabs: true
+    },
+    'import:no-valid-tabs-in-source': {
+      message: `Your old checklist doesn't have any compatible tabs to import progress from. `
+        + 'Please make sure that the tabs in both of your spreadsheets have the following names:',
+      versionTabs: true
+    },
+    'import:source-id-matches-current': {
+      message: 'Oops! :( You pasted a link to your current tracker. '
+        + 'Please try again and paste a link to your old checklist.'
+    },
+    'import:source-id-matches-template': {
+      message: 'Oops! :( You pasted a link to the template. '
+        + 'Please try again and paste a link to your old checklist.'
     }
   }
 
   google.script.run
     .withSuccessHandler((result) => {
-      document.getElementById('result').textContent
-        = JSON.stringify(result, null, 2)
+      const statusKey = `${result.op}:${result.status}`
+      const status = STATUS_MESSAGES[statusKey]
+
+      document.getElementById('result').textContent = status?.message ?? 'Something went wrong :('
     })
     .withFailureHandler((error) => {
       document.getElementById('result').textContent = error.message
