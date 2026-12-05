@@ -690,7 +690,171 @@ var App = (() => {
 `;
 
   // src/html/modal.html
-  var modal_default = "<!DOCTYPE html>\n<html lang=\"en\">\n\n<head>\n\n  <meta charset=\"UTF-8\">\n\n  <title>Eternity Modal</title>\n\n  <style>\n    html,\n    body {\n      margin: 0;\n      padding: 0;\n      width: 100%;\n      height: 100%;\n      overflow: hidden;\n    }\n\n    body {\n      position: relative;\n      isolation: isolate;\n    }\n\n    body::before {\n      content: \"\";\n      position: absolute;\n      inset: 0 0 48px 0;\n\n      background:\n        url('https://raw.githubusercontent.com/L1M17LE55/eternity/refs/heads/dev/assets/modal-background.webp') center / cover no-repeat;\n\n      z-index: -1;\n    }\n  </style>\n\n</head>\n\n<body>\n\n  <div id=\"method-data\" data-payload=\"<?= payload ?>\"></div>\n\n  <header>\n    <h1></h1>\n  </header>\n\n  <p id=\"result\">Loading...</p>\n\n</body>\n\n<script>\n  const { method, args } = JSON.parse(document.getElementById('method-data').dataset.payload)\n\n  const HEADERS = {\n    updateTracker: 'Updating...',\n    importProgress: 'Importing...'\n  }\n\n  const STATUS_MESSAGES = {\n    // Update\n    'update:successful': {\n      message: 'Your tracker was successfully updated.'\n    },\n    'update:successful-with-warnings': {\n      message: `Your tracker was updated, but some achievement progress wasn't transferred. `\n        + 'Please check off the following achievements in your tracker manually:',\n      untransferredAchievements: true\n    },\n    'update:no-updates-available': {\n      message: 'Your tracker is up to date.'\n    },\n    // Import\n    'import:successful': {\n      message: 'Your progress was successfully imported.'\n    },\n    'import:successful-with-warnings': {\n      message: `Your progress was imported, but some achievement progress wasn't transferred. `\n        + 'Please check off the following achievements in your tracker manually:',\n      untransferredAchievements: true\n    },\n    'import:no-import-data-available': {\n      message: `Your old checklist doesn't have any progress to import. `\n        + 'Please make sure that the structure of both spreadsheets matches the template '\n        + '(checkboxes in column A, achievement names in column B).'\n    },\n    'import:no-valid-tabs-in-current': {\n      message: `Your tracker doesn't have any compatible tabs to import progress into. `\n        + 'Please make sure that the tabs in both of your spreadsheets have the following names:',\n      versionTabs: true\n    },\n    'import:no-valid-tabs-in-source': {\n      message: `Your old checklist doesn't have any compatible tabs to import progress from. `\n        + 'Please make sure that the tabs in both of your spreadsheets have the following names:',\n      versionTabs: true\n    },\n    'import:source-id-matches-current': {\n      message: 'Oops! :( You pasted a link to your current tracker. '\n        + 'Please try again and paste a link to your old checklist.'\n    },\n    'import:source-id-matches-template': {\n      message: 'Oops! :( You pasted a link to the template. '\n        + 'Please try again and paste a link to your old checklist.'\n    }\n  }\n\n  google.script.run\n    .withSuccessHandler((result) => {\n      const statusKey = `${result.op}:${result.status}`\n      const status = STATUS_MESSAGES[statusKey]\n\n      document.getElementById('result').textContent = status?.message ?? 'Something went wrong :('\n    })\n    .withFailureHandler((error) => {\n      document.getElementById('result').textContent = error.message\n    })\n    .invoke(method, ...args)\n</script>\n\n</html>\n";
+  var modal_default = `<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <title>Eternity Modal</title>
+
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      position: relative;
+      isolation: isolate;
+    }
+
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 48px 0;
+
+      background:
+        url('https://raw.githubusercontent.com/L1M17LE55/eternity/refs/heads/dev/assets/modal-background.webp') center / cover no-repeat;
+
+      z-index: -1;
+    }
+
+    .spinner-container {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 48px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .electro-spinner {
+      width: 32px;
+      height: 32px;
+      filter: drop-shadow(0 0 6px rgba(175, 142, 193, 0.8));
+      animation: electro-spin 2.5s linear infinite;
+    }
+
+    .electro-spinner.hidden {
+      display: none;
+    }
+
+    @keyframes electro-spin {
+      0% {
+        transform: rotate(0deg) scale(0.95);
+        filter: drop-shadow(0 0 4px rgba(175, 142, 193, 0.6));
+      }
+
+      50% {
+        transform: rotate(180deg) scale(1.05);
+        filter: drop-shadow(0 0 10px rgba(196, 136, 255, 1));
+      }
+
+      100% {
+        transform: rotate(360deg) scale(0.95);
+        filter: drop-shadow(0 0 4px rgba(175, 142, 193, 0.6));
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <div id="method-data" data-payload="<?= payload ?>"></div>
+
+  <header>
+    <h1></h1>
+  </header>
+
+  <p id="result">Loading...</p>
+
+  <div class="spinner-container">
+    <svg id="spinner" class="electro-spinner" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314.09 314.09">
+      <path fill="#af8ec1" d="M270,217.38l0,0a127.47,127.47,0,0,1-160.49,57.53c.77.05,43.6,2.93,57.78-7.87,0,0-69.5-8.18-68.47-83.46,0,0,8.51,14.64,23.84,14.64s25.89-18.39,25.89-36.45-21.46-41.22-45.65-41.22S38.61,141.08,47.78,221.07A127.39,127.39,0,0,1,80.21,56.12C79.26,57.54,55.83,92.51,58,110c0,0,42-56,106.57-17.28,0,0-17,0-24.65,13.26s2.9,31.62,18.51,40.69,46.43,2.15,58.58-18.76S231.57,62,157.81,29.71h.05A127.36,127.36,0,0,1,283.55,136.58c-.62-1.17-20.39-38.71-36.9-45.1.42.93,28.88,63.79-35.34,102,0,0,8-14.92,0-28s-29.22-12.45-44.61-3-23.9,39.85-11.26,60.47S206.61,267,270,217.38Z"/>
+    </svg>
+  </div>
+
+</body>
+
+<script>
+  const { method, args } = JSON.parse(document.getElementById('method-data').dataset.payload)
+
+  const HEADERS = {
+    updateTracker: 'Updating...',
+    importProgress: 'Importing...'
+  }
+
+  const STATUS_MESSAGES = {
+    // Update
+    'update:successful': {
+      message: 'Your tracker was successfully updated.'
+    },
+    'update:successful-with-warnings': {
+      message: \`Your tracker was updated, but some achievement progress wasn't transferred. \`
+        + 'Please check off the following achievements in your tracker manually:',
+      untransferredAchievements: true
+    },
+    'update:no-updates-available': {
+      message: 'Your tracker is up to date.'
+    },
+    // Import
+    'import:successful': {
+      message: 'Your progress was successfully imported.'
+    },
+    'import:successful-with-warnings': {
+      message: \`Your progress was imported, but some achievement progress wasn't transferred. \`
+        + 'Please check off the following achievements in your tracker manually:',
+      untransferredAchievements: true
+    },
+    'import:no-import-data-available': {
+      message: \`Your old checklist doesn't have any progress to import. \`
+        + 'Please make sure that the structure of both spreadsheets matches the template '
+        + '(checkboxes in column A, achievement names in column B).'
+    },
+    'import:no-valid-tabs-in-current': {
+      message: \`Your tracker doesn't have any compatible tabs to import progress into. \`
+        + 'Please make sure that the tabs in both of your spreadsheets have the following names:',
+      versionTabs: true
+    },
+    'import:no-valid-tabs-in-source': {
+      message: \`Your old checklist doesn't have any compatible tabs to import progress from. \`
+        + 'Please make sure that the tabs in both of your spreadsheets have the following names:',
+      versionTabs: true
+    },
+    'import:source-id-matches-current': {
+      message: 'Oops! :( You pasted a link to your current tracker. '
+        + 'Please try again and paste a link to your old checklist.'
+    },
+    'import:source-id-matches-template': {
+      message: 'Oops! :( You pasted a link to the template. '
+        + 'Please try again and paste a link to your old checklist.'
+    }
+  }
+
+  google.script.run
+    .withSuccessHandler((result) => {
+      const statusKey = \`\${result.op}:\${result.status}\`
+      const status = STATUS_MESSAGES[statusKey]
+
+      document.getElementById('result').textContent = status?.message ?? 'Something went wrong :('
+    })
+    .withFailureHandler((error) => {
+      document.getElementById('result').textContent = error.message
+    })
+    .invoke(method, ...args)
+</script>
+
+</html>
+`;
 
   // src/ui.js
   function showSidebar() {
