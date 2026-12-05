@@ -718,6 +718,7 @@ var App = (() => {
       content: "";
       position: absolute;
       inset: 0 0 48px 0;
+      border-radius: 16px;
 
       background:
         url('https://raw.githubusercontent.com/L1M17LE55/eternity/refs/heads/dev/assets/modal-background.webp') center / cover no-repeat;
@@ -775,7 +776,7 @@ var App = (() => {
     <h1></h1>
   </header>
 
-  <p id="result">Loading...</p>
+  <div class="message">Loading...</div>
 
   <div class="spinner-container">
     <svg id="spinner" class="electro-spinner" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314.09 314.09">
