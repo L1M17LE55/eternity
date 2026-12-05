@@ -17,7 +17,7 @@ export function showModal(method, ...args) {
   const html = template.evaluate()
     .setWidth(560)
     .setHeight(350)
-  const title = '\u200A'.repeat(200) + '∞' + '\u200A'.repeat(200)
+  const title = '\u200A'.repeat(150) + '∞' + '\u200A'.repeat(150)
   SpreadsheetApp.getUi().showModalDialog(html, title)
 }
 
