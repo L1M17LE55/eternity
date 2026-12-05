@@ -623,7 +623,7 @@ var App = (() => {
           disableButtons(false)
           console.error(error)
         })
-        .invoke('updateTracker')
+        .invoke('showUpdateModal')
     })
 
     const importButton = document.getElementById('import-progress')
@@ -638,7 +638,7 @@ var App = (() => {
           disableButtons(false)
           console.error(error)
         })
-        .invoke('importProgress')
+        .invoke('showImportPrompt')
     })
   </script>
 
