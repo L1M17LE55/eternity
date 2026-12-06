@@ -37,9 +37,9 @@ export function showImportPrompt() {
       return
     }
 
-    const trackerId = response.getResponseText().match(/\/d\/([^/]+)\//)?.[1]
+    const checklistId = response.getResponseText().match(/\/d\/([^/]+)\//)?.[1]
 
-    if (!trackerId) {
+    if (!checklistId) {
       ui.alert(
         `Couldn't recognize link :(`,
         'Please paste a link to Google Sheets.\n\n'
@@ -50,31 +50,33 @@ export function showImportPrompt() {
       continue
     }
 
-    if (trackerId === TEMPLATE_TRACKER_ID) {
+    if (checklistId === TEMPLATE_TRACKER_ID) {
       ui.alert(
-        'You pasted the template link',
-        'Please paste a link to your old checklist.',
+        'Wrong link :(',
+        'You pasted a link to the template tracker\n'
+        + 'Please paste a link to your old checklist.',
         ui.ButtonSet.OK
       )
       continue
     }
 
-    if (trackerId === SpreadsheetApp.getActiveSpreadsheet().getId()) {
+    if (checklistId === SpreadsheetApp.getActiveSpreadsheet().getId()) {
       ui.alert(
-        'You pasted your current tracker link',
-        'Please paste a link to your old checklist.',
+        'Wrong link :(',
+        'You pasted a link to your current tracker.\n'
+        + 'Please paste a link to your old checklist.',
         ui.ButtonSet.OK
       )
       continue
     }
 
     try {
-      SpreadsheetApp.openById(trackerId)
+      SpreadsheetApp.openById(checklistId)
     } catch (error) {
       ui.alert(error.message)
       continue
     }
 
-    return showModal('importProgress', trackerId)
+    return showModal('importProgress', checklistId)
   }
 }
