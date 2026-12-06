@@ -898,8 +898,7 @@ var App = (() => {
     function createAchievementList(achievements) {
       details.textContent = achievements
         .map(({ tabName, srcRow, achievement }) =>
-          \`\${achievement} [\${tabName}, Row \${srcRow}]\`
-        )
+          \`\${achievement} (\${tabName.replace(/^V\\d+\\s-\\s/, '')}, row \${srcRow})\`)
         .join('\\n')
 
       details.hidden = false
