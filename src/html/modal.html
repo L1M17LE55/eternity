@@ -118,7 +118,7 @@
     <h1 id="message"></h1>
   </header>
 
-  <div id="details"></div>
+  <div id="details" hidden></div>
 
   <div class="spinner-container">
     <svg id="spinner" class="spinner" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314.09 314.09">
@@ -134,11 +134,6 @@
     importProgress: 'Importing...'
   }
 
-  const { method, args } = JSON.parse(document.getElementById('method-data').dataset.payload)
-
-  const messageElement = document.getElementById('message')
-  messageElement.textContent = LOADING_MESSAGES[method]
-
   const STATUSES = {
     // Update
     'update:successful': {
@@ -146,7 +141,7 @@
     },
     'update:successful-with-warnings': {
       message: `Some achievements weren't transferred`,
-      details: `Your tracker was updated, though a few achievements couldn't be transferred.`
+      details: `Your tracker was updated, though a few achievements couldn't be transferred. `
         + 'Please check off the achievements listed below manually:',
       untransferredAchievements: true
     },
@@ -159,40 +154,76 @@
     },
     'import:successful-with-warnings': {
       message: `Some achievements weren't transferred`,
-      details: `Your progress was imported, though a few achievements couldn't be transferred.`
+      details: `Your progress was imported, though a few achievements couldn't be transferred. `
         + 'Please check off the achievements listed below manually:',
       untransferredAchievements: true
     },
     'import:no-import-data-available': {
       message: 'No achievements were found to transfer',
-      details: 'Please make sure that the structure of both spreadsheets matches the template'
+      details: 'Please make sure that the structure of both spreadsheets matches the template '
         + '(checkboxes in column A, achievement names in column B).'
     },
     'import:no-valid-tabs-in-current': {
       message: 'No compatible tabs were found',
-      details: `Your tracker doesn't have any compatible tabs to import progress into.`
+      details: `Your tracker doesn't have any compatible tabs to import progress into. `
         + 'Please make sure that the tabs in both of your spreadsheets have the following names:',
       versionTabs: true
     },
     'import:no-valid-tabs-in-source': {
       message: 'No compatible tabs were found',
-      details: `Your old checklist doesn't have any compatible tabs to import progress from.`
+      details: `Your old checklist doesn't have any compatible tabs to import progress from. `
         + 'Please make sure that the tabs in both of your spreadsheets have the following names:',
       versionTabs: true
     }
   }
+
+  function createList(items) {
+    const list = document.createElement('ul')
+
+    items.forEach((item) => {
+      const li = document.createElement('li')
+      li.textContent = item
+      list.appendChild(li)
+    })
+
+    return list
+  }
+
+  const { method, args } = JSON.parse(document.getElementById('method-data').dataset.payload)
+
+  const message = document.getElementById('message')
+  const details = document.getElementById('details')
+
+  message.textContent = LOADING_MESSAGES[method]
 
   google.script.run
     .withSuccessHandler((result) => {
       const statusKey = `${result.op}:${result.status}`
       const status = STATUSES[statusKey]
 
-      document.getElementById('message').textContent = status.message
-      document.getElementById('details').textContent = status.details
+      message.textContent = status.message
+
+      if (status.details) {
+        details.textContent = status.details
+        details.hidden = false
+      }
+
+      if (status.untransferredAchievements) {
+        const achievements = result.untransferredAchievements.map(
+          ({ tabName, srcRow, achievement }) => `${tabName}: Row${srcRow} - ${achievement}`
+        )
+
+        details.appendChild(createList(achievements))
+      }
+
+      if (status.versionTabs) {
+        details.appendChild(createList(result.versionTabs))
+      }
     })
     .withFailureHandler((error) => {
-      document.getElementById('message').textContent = 'Something went wrong :('
-      document.getElementById('details').textContent = error.message
+      message.textContent = 'Something went wrong :('
+      details.textContent = error.message
+      details.hidden = false
     })
     .invoke(method, ...args)
 </script>
