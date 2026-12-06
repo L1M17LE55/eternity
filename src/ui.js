@@ -1,6 +1,9 @@
 import metadata from './metadata.json'
 import sidebar from './html/sidebar.html'
 import modal from './html/modal.html'
+import config from './config.json'
+
+const { TEMPLATE_TRACKER_ID } = config
 
 export function showSidebar() {
   const template = HtmlService.createTemplate(sidebar)
@@ -42,6 +45,24 @@ export function showImportPrompt() {
         'Please paste a link to Google Sheets.\n\n'
         + 'Example:\n'
         + 'https://docs.google.com/spreadsheets/d/[ID]/edit?usp=sharing',
+        ui.ButtonSet.OK
+      )
+      continue
+    }
+
+    if (trackerId === TEMPLATE_TRACKER_ID) {
+      ui.alert(
+        'You pasted the template link',
+        'Please paste a link to your old checklist.',
+        ui.ButtonSet.OK
+      )
+      continue
+    }
+
+    if (trackerId === SpreadsheetApp.getActiveSpreadsheet().getId()) {
+      ui.alert(
+        'You pasted your current tracker link',
+        'Please paste a link to your old checklist.',
         ui.ButtonSet.OK
       )
       continue

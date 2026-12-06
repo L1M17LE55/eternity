@@ -5,8 +5,9 @@
  * @typedef {Record<TabName, Tab>} TabMap
  */
 
-const TEMPLATE_TRACKER_ID = '18fYzPwB-_81qwOX1-mYxnEEMM5oo-vCeqhC8LIwxXWw'
-const HUB_NAME = 'Home'
+import config from './config.json'
+
+const { TEMPLATE_TRACKER_ID, HUB_NAME, VERSION_TABS } = config
 
 export function updateTracker() {
   const currentTracker = SpreadsheetApp.getActiveSpreadsheet()
@@ -99,16 +100,15 @@ export function importProgress(sourceTrackerId) {
     }
   }
 
-  const versionTabs = getVersionTabsFromTemplate_()
   const sourceTracker = SpreadsheetApp.openById(sourceTrackerId)
-  const sourceTabMap = createTabMap_(sourceTracker, versionTabs)
+  const sourceTabMap = createTabMap_(sourceTracker, VERSION_TABS)
   const sourceTabs = Object.keys(sourceTabMap)
 
   if (sourceTabs.length === 0) {
     return {
       op: 'import',
       status: 'no-valid-tabs-in-source',
-      versionTabs
+      versionTabs: VERSION_TABS
     }
   }
 
@@ -119,7 +119,7 @@ export function importProgress(sourceTrackerId) {
     return {
       op: 'import',
       status: 'no-valid-tabs-in-current',
-      versionTabs
+      versionTabs: VERSION_TABS
     }
   }
 
@@ -165,18 +165,6 @@ function createTabMap_(tracker, allowlist) {
 }
 
 /**
- * @returns {TabName[]}
- */
-function getVersionTabsFromTemplate_() {
-  const versionTabs = SpreadsheetApp.openById(TEMPLATE_TRACKER_ID)
-    .getSheets()
-    .map(tab => tab.getName())
-    .filter(tabName => tabName !== HUB_NAME)
-
-  return versionTabs
-}
-
-/**
  * @param {TabMap} currentTabMap
  * @param {TabMap} templateTabMap
  * @returns {{
@@ -188,16 +176,12 @@ function diffTabs_(currentTabMap, templateTabMap) {
   const missingTabs = []
   const outdatedTabs = []
 
-  for (const tabName of Object.keys(templateTabMap)) {
-    if (tabName === HUB_NAME) {
-      continue
-    }
-
+  VERSION_TABS.forEach((tabName) => {
     const tab = currentTabMap[tabName]
 
     if (!tab) {
       missingTabs.push(tabName)
-      continue
+      return
     }
 
     const templateTab = templateTabMap[tabName]
@@ -207,7 +191,7 @@ function diffTabs_(currentTabMap, templateTabMap) {
     if (tabVersion !== templateTabVersion) {
       outdatedTabs.push(tabName)
     }
-  }
+  })
 
   return {
     missingTabs,
@@ -393,17 +377,14 @@ function getBackupsToDelete_(backups, untransferredAchievements) {
 
 /**
  * @param {Tracker} currentTracker
- * @param {TabMap} templateTabMap
  */
-function syncTabPosition_(currentTracker, templateTabMap) {
-  const currentTabMap = createTabMap_(currentTracker)
+function syncTabPosition_(currentTracker) {
+  const currentTabMap = createTabMap_(currentTracker, VERSION_TABS)
   let position = 1
 
-  Object.keys(templateTabMap).forEach((tabName) => {
-    if (tabName !== HUB_NAME) {
-      currentTracker.setActiveSheet(currentTabMap[tabName])
-      currentTracker.moveActiveSheet(position++)
-    }
+  VERSION_TABS.toReversed().forEach((tabName) => {
+    currentTracker.setActiveSheet(currentTabMap[tabName])
+    currentTracker.moveActiveSheet(position++)
   })
 }
 
