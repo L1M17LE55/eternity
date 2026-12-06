@@ -920,9 +920,7 @@ var App = (() => {
       }
 
       if (status.untransferredAchievements) {
-        const achievements = result.untransferredAchievements.map(
-          ({ tabName, srcRow, achievement }) => \`\${tabName}: Row \${srcRow} - \${achievement}\`
-        )
+        const achievements = result.untransferredAchievements
 
         textField.value = [
           ['Tab', 'Row', 'Achievement'],
