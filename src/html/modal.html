@@ -132,7 +132,10 @@
 
   <div id="details" hidden></div>
 
-  <div id="list" hidden></div>
+  <div id="list" hidden>
+    <textarea id="text-field" readonly></textarea>
+    <button id="copy-button">Copy</button>
+  </div>
 
   <div class="spinner-container">
     <svg id="spinner" class="spinner" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314.09 314.09">
@@ -208,6 +211,13 @@
   const message = document.getElementById('message')
   const details = document.getElementById('details')
   const list = document.getElementById('list')
+  const textField = document.getElementById('text-field')
+  const copyButton = document.getElementById('copy-button')
+
+  copyButton.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(textField.value)
+    copyButton.textContent = 'Copied!'
+  })
 
   message.textContent = LOADING_MESSAGES[method]
 
@@ -228,12 +238,16 @@
           ({ tabName, srcRow, achievement }) => `${tabName}: Row ${srcRow} - ${achievement}`
         )
 
-        list.appendChild(createList(achievements))
+        textField.value = achievements.join('\n')
+        textField.hidden = false
+        copyButton.hidden = false
         list.hidden = false
       }
 
       if (status.versionTabs) {
         list.appendChild(createList(result.versionTabs))
+        textField.hidden = true
+        copyButton.hidden = true
         list.hidden = false
       }
     })
