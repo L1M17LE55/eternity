@@ -896,10 +896,21 @@ var App = (() => {
     title.textContent = TITLES[method]
 
     function createAchievementList(achievements) {
-      details.textContent = achievements
-        .map(({ tabName, srcRow, achievement }) =>
-          \`\${achievement} (\${tabName.replace(/^V\\d+\\s-\\s/, '')}, row \${srcRow})\`)
-        .join('\\n')
+      const groups = new Map()
+
+      achievements.forEach(({ tabName, srcRow, achievement }) => {
+        if (!groups.has(tabName)) {
+          groups.set(tabName, [])
+        }
+
+        groups.get(tabName).push(\`\${achievement} [Row \${srcRow}]\`)
+      })
+
+      details.textContent = [...groups]
+        .map(([tabName, entries]) =>
+          \`\${tabName.replace(/^V\\d+\\s*-\\s*/, '')}\\n\${entries.join('\\n')}\`
+        )
+        .join('\\n\\n')
 
       details.hidden = false
     }
