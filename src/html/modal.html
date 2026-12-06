@@ -115,11 +115,10 @@
   <div id="method-data" data-payload="<?= payload ?>"></div>
 
   <header>
-    <h1 id="message">Loading...</h1>
+    <h1 id="message"></h1>
   </header>
 
-  <div id="details">Your tracker was updated, but some achievements weren't transferred.
-    Please check off the following achievements in your tracker manually:</div>
+  <div id="details"></div>
 
   <div class="spinner-container">
     <svg id="spinner" class="spinner" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314.09 314.09">
@@ -140,15 +139,15 @@
   const messageElement = document.getElementById('message')
   messageElement.textContent = LOADING_MESSAGES[method]
 
-  const STATUS_MESSAGES = {
+  const STATUSES = {
     // Update
     'update:successful': {
       message: 'Your tracker was successfully updated'
     },
     'update:successful-with-warnings': {
-      message: '',
-      details: `Your tracker was updated, but some achievements weren't transferred.<br>
-        Please check off the following achievements in your tracker manually:`,
+      message: `Some achievements weren't transferred`,
+      details: `Your tracker was updated, though a few achievements couldn't be transferred.<br>
+        Please check off the achievements below manually:`,
       untransferredAchievements: true
     },
     'update:no-updates-available': {
@@ -159,50 +158,41 @@
       message: 'Your progress was successfully imported'
     },
     'import:successful-with-warnings': {
-      message: '',
-      details: `Your progress was imported, but some achievements weren't transferred. `
-        + 'Please check off the following achievements in your tracker manually:',
+      message: `Some achievements weren't transferred`,
+      details: `Your progress was imported, though a few achievements couldn't be transferred.<br>
+        Please check off the achievements below manually:`,
       untransferredAchievements: true
     },
     'import:no-import-data-available': {
-      message: 'No progress to import',
-      details: `Your old checklist doesn't have any progress to import. `
-        + 'Please make sure that the structure of both spreadsheets matches the template '
-        + '(checkboxes in column A, achievement names in column B).'
+      message: 'No achievements were found to transfer',
+      details: `Please make sure that the structure of both spreadsheets matches the template
+        (checkboxes in column A, achievement names in column B).`
     },
     'import:no-valid-tabs-in-current': {
-      message: 'No compatible tabs',
-      details: `Your tracker doesn't have any compatible tabs to import progress into. `
-        + 'Please make sure that the tabs in both of your spreadsheets have the following names:',
+      message: 'No compatible tabs were found',
+      details: `Your tracker doesn't have any compatible tabs to import progress into.
+        Please make sure that the tabs in both of your spreadsheets have the following names:`,
       versionTabs: true
     },
     'import:no-valid-tabs-in-source': {
-      message: 'No compatible tabs',
-      details: `Your old checklist doesn't have any compatible tabs to import progress from. `
-        + 'Please make sure that the tabs in both of your spreadsheets have the following names:',
+      message: 'No compatible tabs were found',
+      details: `Your old checklist doesn't have any compatible tabs to import progress from.
+        Please make sure that the tabs in both of your spreadsheets have the following names:`,
       versionTabs: true
-    },
-    'import:source-id-matches-current': {
-      message: 'You pasted the wrong link',
-      details: 'Oops! :( You pasted a link to your current tracker. '
-        + 'Please try again and paste a link to your old checklist.'
-    },
-    'import:source-id-matches-template': {
-      message: 'You pasted the wrong link',
-      details: 'Oops! :( You pasted a link to the template. '
-        + 'Please try again and paste a link to your old checklist.'
     }
   }
 
   google.script.run
     .withSuccessHandler((result) => {
       const statusKey = `${result.op}:${result.status}`
-      const status = STATUS_MESSAGES[statusKey]
+      const status = STATUSES[statusKey]
 
-      document.getElementById('message').textContent = status?.message ?? 'Something went wrong :('
+      document.getElementById('message').textContent = status.message
+      document.getElementById('details').textContent = status.details
     })
     .withFailureHandler((error) => {
-      document.getElementById('message').textContent = error.message
+      document.getElementById('message').textContent = 'Something went wrong :('
+      document.getElementById('details').textContent = error.message
     })
     .invoke(method, ...args)
 </script>
