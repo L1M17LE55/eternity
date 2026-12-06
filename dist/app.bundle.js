@@ -116,19 +116,7 @@ var App = (() => {
     };
   }
   function importProgress(sourceTrackerId) {
-    if (sourceTrackerId === TEMPLATE_TRACKER_ID) {
-      return {
-        op: "import",
-        status: "source-id-matches-template"
-      };
-    }
     const currentTracker = SpreadsheetApp.getActiveSpreadsheet();
-    if (sourceTrackerId === currentTracker.getId()) {
-      return {
-        op: "import",
-        status: "source-id-matches-current"
-      };
-    }
     const sourceTracker = SpreadsheetApp.openById(sourceTrackerId);
     const sourceTabMap = createTabMap_(sourceTracker, VERSION_TABS);
     const sourceTabs = Object.keys(sourceTabMap);
@@ -754,7 +742,8 @@ var App = (() => {
       text-shadow: 0 0 6px rgba(255, 255, 255, 1);
     }
 
-    #details {
+    #details,
+    #list {
       width: 80%;
       margin: 0 auto;
       padding: 8px;
@@ -765,19 +754,20 @@ var App = (() => {
       font-weight: 400;
       line-height: 1.2;
       letter-spacing: 0.08em;
-      text-align: center;
       color: rgba(255, 255, 255, 0.8);
       text-shadow: -2px 2px 4px rgba(0, 0, 0, 1);
     }
 
-    #details ul {
-      margin: 8px 0;
-      padding-left: 24px;
-      text-align: left;
+    #details {
+      text-align: center;
     }
 
-    #details li {
-      margin: 4px 0;
+    #list ul {
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto;
+      padding-left: 24px;
+      text-align: left;
     }
 
     .spinner-container {
@@ -827,6 +817,8 @@ var App = (() => {
   </header>
 
   <div id="details" hidden></div>
+
+  <div id="list" hidden></div>
 
   <div class="spinner-container">
     <svg id="spinner" class="spinner" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314.09 314.09">
@@ -901,6 +893,7 @@ var App = (() => {
 
   const message = document.getElementById('message')
   const details = document.getElementById('details')
+  const list = document.getElementById('list')
 
   message.textContent = LOADING_MESSAGES[method]
 
@@ -918,14 +911,16 @@ var App = (() => {
 
       if (status.untransferredAchievements) {
         const achievements = result.untransferredAchievements.map(
-          ({ tabName, srcRow, achievement }) => \`\${tabName}: Row\${srcRow} - \${achievement}\`
+          ({ tabName, srcRow, achievement }) => \`\${tabName}: Row \${srcRow} - \${achievement}\`
         )
 
-        details.appendChild(createList(achievements))
+        list.appendChild(createList(achievements))
+        list.hidden = false
       }
 
       if (status.versionTabs) {
-        details.appendChild(createList(result.versionTabs))
+        list.appendChild(createList(result.versionTabs))
+        list.hidden = false
       }
     })
     .withFailureHandler((error) => {
