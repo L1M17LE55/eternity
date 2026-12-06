@@ -924,7 +924,14 @@ var App = (() => {
           ({ tabName, srcRow, achievement }) => \`\${tabName}: Row \${srcRow} - \${achievement}\`
         )
 
-        textField.value = achievements.join('\\n')
+        textField.value = [
+          ['Tab', 'Row', 'Achievement'],
+          ...achievements.map(({ tabName, srcRow, achievement }) => [
+            tabName,
+            srcRow,
+            achievement
+          ])
+        ].map(row => row.join('\\t')).join('\\n')
         textField.hidden = false
         copyButton.hidden = false
         list.hidden = false
