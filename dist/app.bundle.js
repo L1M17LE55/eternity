@@ -37,8 +37,24 @@ var App = (() => {
     importProgress: () => importProgress,
     updateTracker: () => updateTracker
   });
-  var TEMPLATE_TRACKER_ID = "18fYzPwB-_81qwOX1-mYxnEEMM5oo-vCeqhC8LIwxXWw";
-  var HUB_NAME = "Home";
+
+  // src/config.json
+  var config_default = {
+    TEMPLATE_TRACKER_ID: "18fYzPwB-_81qwOX1-mYxnEEMM5oo-vCeqhC8LIwxXWw",
+    HUB_NAME: "Home",
+    VERSION_TABS: [
+      "V1 - Mondstadt & Liyue",
+      "V2 - Inazuma",
+      "V3 - Sumeru",
+      "V4 - Fontaine",
+      "V5 - Natlan",
+      "V6 - Nod-Krai",
+      "V7 - Snezhnaya"
+    ]
+  };
+
+  // src/engine.js
+  var { TEMPLATE_TRACKER_ID, HUB_NAME, VERSION_TABS } = config_default;
   function updateTracker() {
     const currentTracker = SpreadsheetApp.getActiveSpreadsheet();
     if (currentTracker.getId() === TEMPLATE_TRACKER_ID) {
@@ -113,15 +129,14 @@ var App = (() => {
         status: "source-id-matches-current"
       };
     }
-    const versionTabs = getVersionTabsFromTemplate_();
     const sourceTracker = SpreadsheetApp.openById(sourceTrackerId);
-    const sourceTabMap = createTabMap_(sourceTracker, versionTabs);
+    const sourceTabMap = createTabMap_(sourceTracker, VERSION_TABS);
     const sourceTabs = Object.keys(sourceTabMap);
     if (sourceTabs.length === 0) {
       return {
         op: "import",
         status: "no-valid-tabs-in-source",
-        versionTabs
+        versionTabs: VERSION_TABS
       };
     }
     const currentTabMap = createTabMap_(currentTracker, sourceTabs);
@@ -130,7 +145,7 @@ var App = (() => {
       return {
         op: "import",
         status: "no-valid-tabs-in-current",
-        versionTabs
+        versionTabs: VERSION_TABS
       };
     }
     const { tabsWithProgress } = splitTabsByProgress_(currentTabs, sourceTabMap);
@@ -160,21 +175,14 @@ var App = (() => {
     }
     return Object.fromEntries(tabEntries);
   }
-  function getVersionTabsFromTemplate_() {
-    const versionTabs = SpreadsheetApp.openById(TEMPLATE_TRACKER_ID).getSheets().map((tab) => tab.getName()).filter((tabName) => tabName !== HUB_NAME);
-    return versionTabs;
-  }
   function diffTabs_(currentTabMap, templateTabMap) {
     const missingTabs = [];
     const outdatedTabs = [];
-    for (const tabName of Object.keys(templateTabMap)) {
-      if (tabName === HUB_NAME) {
-        continue;
-      }
+    VERSION_TABS.forEach((tabName) => {
       const tab = currentTabMap[tabName];
       if (!tab) {
         missingTabs.push(tabName);
-        continue;
+        return;
       }
       const templateTab = templateTabMap[tabName];
       const tabVersion = tab.getRange("A1").getValue();
@@ -182,7 +190,7 @@ var App = (() => {
       if (tabVersion !== templateTabVersion) {
         outdatedTabs.push(tabName);
       }
-    }
+    });
     return {
       missingTabs,
       outdatedTabs
@@ -280,14 +288,12 @@ var App = (() => {
       (tabName) => !backupsToKeep.has(tabName)
     );
   }
-  function syncTabPosition_(currentTracker, templateTabMap) {
-    const currentTabMap = createTabMap_(currentTracker);
+  function syncTabPosition_(currentTracker) {
+    const currentTabMap = createTabMap_(currentTracker, VERSION_TABS);
     let position = 1;
-    Object.keys(templateTabMap).forEach((tabName) => {
-      if (tabName !== HUB_NAME) {
-        currentTracker.setActiveSheet(currentTabMap[tabName]);
-        currentTracker.moveActiveSheet(position++);
-      }
+    VERSION_TABS.toReversed().forEach((tabName) => {
+      currentTracker.setActiveSheet(currentTabMap[tabName]);
+      currentTracker.moveActiveSheet(position++);
     });
   }
   function updateHub_(currentTracker, currentTabMap, templateTabMap) {
@@ -701,7 +707,7 @@ var App = (() => {
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel&family=Cinzel+Decorative&family=Zen+Kaku+Gothic+New:wght@400;500&family=Orbitron&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
 
   <style>
     html,
@@ -748,6 +754,22 @@ var App = (() => {
       text-shadow: 0 0 6px rgba(255, 255, 255, 1);
     }
 
+    #details {
+      width: 80%;
+      margin: 0 auto;
+      padding: 8px;
+      background: rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(4px);
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: 0.08em;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.8);
+      text-shadow: -2px 2px 4px rgba(0, 0, 0, 1);
+    }
+
     .spinner-container {
       position: absolute;
       bottom: 0;
@@ -790,11 +812,16 @@ var App = (() => {
 
   <div id="method-data" data-payload="<?= payload ?>"></div>
 
-  <div id="message">Loading...</div>
+  <header>
+    <h1 id="message">Loading...</h1>
+  </header>
+
+  <div id="details">Your tracker was updated, but some achievements weren't transferred.
+    Please check off the following achievements in your tracker manually:</div>
 
   <div class="spinner-container">
     <svg id="spinner" class="spinner" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314.09 314.09">
-      <path fill="#af8ec1" d="M270,217.38l0,0a127.47,127.47,0,0,1-160.49,57.53c.77.05,43.6,2.93,57.78-7.87,0,0-69.5-8.18-68.47-83.46,0,0,8.51,14.64,23.84,14.64s25.89-18.39,25.89-36.45-21.46-41.22-45.65-41.22S38.61,141.08,47.78,221.07A127.39,127.39,0,0,1,80.21,56.12C79.26,57.54,55.83,92.51,58,110c0,0,42-56,106.57-17.28,0,0-17,0-24.65,13.26s2.9,31.62,18.51,40.69,46.43,2.15,58.58-18.76S231.57,62,157.81,29.71h.05A127.36,127.36,0,0,1,283.55,136.58c-.62-1.17-20.39-38.71-36.9-45.1.42.93,28.88,63.79-35.34,102,0,0,8-14.92,0-28s-29.22-12.45-44.61-3-23.9,39.85-11.26,60.47S206.61,267,270,217.38Z"/>
+      <path fill="#af8ec1" d="M270,217.38l0,0a127.47,127.47,0,0,1-160.49,57.53c.77.05,43.6,2.93,57.78-7.87,0,0-69.5-8.18-68.47-83.46,0,0,8.51,14.64,23.84,14.64s25.89-18.39,25.89-36.45-21.46-41.22-45.65-41.22S38.61,141.08,47.78,221.07A127.39,127.39,0,0,1,80.21,56.12C79.26,57.54,55.83,92.51,58,110c0,0,42-56,106.57-17.28,0,0-17,0-24.65,13.26s2.9,31.62,18.51,40.69,46.43,2.15,58.58-18.76S231.57,62,157.81,29.71h.05A127.36,127.36,0,0,1,283.55,136.58c-.62-1.17-20.39-38.71-36.9-45.1.42.93,28.88,63.79-35.34,102,0,0,8-14.92,0-28s-29.22-12.45-44.61-3-23.9,39.85-11.26,60.47S206.61,267,270,217.38Z" />
     </svg>
   </div>
 
@@ -814,46 +841,53 @@ var App = (() => {
   const STATUS_MESSAGES = {
     // Update
     'update:successful': {
-      message: 'Your tracker was successfully updated.'
+      message: 'Your tracker was successfully updated'
     },
     'update:successful-with-warnings': {
-      message: \`Your tracker was updated, but some achievement progress wasn't transferred. \`
-        + 'Please check off the following achievements in your tracker manually:',
+      message: '',
+      details: \`Your tracker was updated, but some achievements weren't transferred.<br>
+        Please check off the following achievements in your tracker manually:\`,
       untransferredAchievements: true
     },
     'update:no-updates-available': {
-      message: 'Your tracker is up to date.'
+      message: 'Your tracker is up to date'
     },
     // Import
     'import:successful': {
-      message: 'Your progress was successfully imported.'
+      message: 'Your progress was successfully imported'
     },
     'import:successful-with-warnings': {
-      message: \`Your progress was imported, but some achievement progress wasn't transferred. \`
+      message: '',
+      details: \`Your progress was imported, but some achievements weren't transferred. \`
         + 'Please check off the following achievements in your tracker manually:',
       untransferredAchievements: true
     },
     'import:no-import-data-available': {
-      message: \`Your old checklist doesn't have any progress to import. \`
+      message: 'No progress to import',
+      details: \`Your old checklist doesn't have any progress to import. \`
         + 'Please make sure that the structure of both spreadsheets matches the template '
         + '(checkboxes in column A, achievement names in column B).'
     },
     'import:no-valid-tabs-in-current': {
-      message: \`Your tracker doesn't have any compatible tabs to import progress into. \`
+      message: 'No compatible tabs',
+      details: \`Your tracker doesn't have any compatible tabs to import progress into. \`
         + 'Please make sure that the tabs in both of your spreadsheets have the following names:',
       versionTabs: true
     },
     'import:no-valid-tabs-in-source': {
-      message: \`Your old checklist doesn't have any compatible tabs to import progress from. \`
+      message: 'No compatible tabs',
+      details: \`Your old checklist doesn't have any compatible tabs to import progress from. \`
         + 'Please make sure that the tabs in both of your spreadsheets have the following names:',
       versionTabs: true
     },
     'import:source-id-matches-current': {
-      message: 'Oops! :( You pasted a link to your current tracker. '
+      message: 'You pasted the wrong link',
+      details: 'Oops! :( You pasted a link to your current tracker. '
         + 'Please try again and paste a link to your old checklist.'
     },
     'import:source-id-matches-template': {
-      message: 'Oops! :( You pasted a link to the template. '
+      message: 'You pasted the wrong link',
+      details: 'Oops! :( You pasted a link to the template. '
         + 'Please try again and paste a link to your old checklist.'
     }
   }
@@ -875,6 +909,7 @@ var App = (() => {
 `;
 
   // src/ui.js
+  var { TEMPLATE_TRACKER_ID: TEMPLATE_TRACKER_ID2 } = config_default;
   function showSidebar() {
     const template = HtmlService.createTemplate(sidebar_default);
     template.bundleVersion = metadata_default.bundleVersion;
@@ -904,6 +939,22 @@ var App = (() => {
         ui.alert(
           `Couldn't recognize link :(`,
           "Please paste a link to Google Sheets.\n\nExample:\nhttps://docs.google.com/spreadsheets/d/[ID]/edit?usp=sharing",
+          ui.ButtonSet.OK
+        );
+        continue;
+      }
+      if (trackerId === TEMPLATE_TRACKER_ID2) {
+        ui.alert(
+          "You pasted the template link",
+          "Please paste a link to your old checklist.",
+          ui.ButtonSet.OK
+        );
+        continue;
+      }
+      if (trackerId === SpreadsheetApp.getActiveSpreadsheet().getId()) {
+        ui.alert(
+          "You pasted your current tracker link",
+          "Please paste a link to your old checklist.",
           ui.ButtonSet.OK
         );
         continue;
