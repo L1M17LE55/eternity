@@ -770,6 +770,16 @@ var App = (() => {
       text-shadow: -2px 2px 4px rgba(0, 0, 0, 1);
     }
 
+    #details ul {
+      margin: 8px 0;
+      padding-left: 24px;
+      text-align: left;
+    }
+
+    #details li {
+      margin: 4px 0;
+    }
+
     .spinner-container {
       position: absolute;
       bottom: 0;
