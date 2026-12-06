@@ -84,28 +84,11 @@
     #details {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      white-space: pre-line;
     }
 
     #details[hidden] {
       display: none;
-    }
-
-    .achievement {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      text-align: left;
-    }
-
-    .pill {
-      padding: 2px 8px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      font-size: 10px;
-      white-space: nowrap;
     }
 
     .spinner-container {
@@ -226,29 +209,12 @@
     title.textContent = TITLES[method]
 
     function createAchievementList(achievements) {
-      const fragment = document.createDocumentFragment()
+      details.textContent = achievements
+        .map(({ tabName, srcRow, achievement }) =>
+          `${achievement} [${tabName}, Row ${srcRow}]`
+        )
+        .join('\n')
 
-      achievements.forEach(({ tabName, srcRow, achievement }) => {
-        const entry = document.createElement('div')
-        entry.className = 'achievement'
-
-        const name = document.createElement('span')
-        name.className = 'achievement-name'
-        name.textContent = achievement
-
-        const sheet = document.createElement('span')
-        sheet.className = 'pill'
-        sheet.textContent = tabName
-
-        const row = document.createElement('span')
-        row.className = 'pill'
-        row.textContent = `Row ${srcRow}`
-
-        entry.append(name, sheet, row)
-        fragment.appendChild(entry)
-      })
-
-      details.replaceChildren(fragment)
       details.hidden = false
     }
 
