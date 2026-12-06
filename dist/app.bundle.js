@@ -769,6 +769,7 @@ var App = (() => {
 
     #details {
       display: flex;
+      margin-top: 8px;
       flex-direction: column;
       white-space: pre-line;
     }
