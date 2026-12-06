@@ -819,8 +819,20 @@ var App = (() => {
   <div id="details" hidden></div>
 
   <div id="list" hidden>
-    <textarea id="text-field" readonly></textarea>
-    <button id="copy-button">Copy</button>
+    <table id="achievement-table">
+      <thead>
+        <tr>
+          <th>Sheet</th>
+          <th>Row</th>
+          <th>Achievement</th>
+        </tr>
+      </thead>
+      <tbody id="achievement-rows"></tbody>
+    </table>
+
+    <div id="button-container">
+      <button id="copy-button">Copy</button>
+    </div>
   </div>
 
   <div class="spinner-container">
@@ -897,13 +909,9 @@ var App = (() => {
   const message = document.getElementById('message')
   const details = document.getElementById('details')
   const list = document.getElementById('list')
-  const textField = document.getElementById('text-field')
+  const achievementTable = document.getElementById('achievement-table')
+  const achievementRows = document.getElementById('achievement-rows')
   const copyButton = document.getElementById('copy-button')
-
-  copyButton.addEventListener('click', async () => {
-    await navigator.clipboard.writeText(textField.value)
-    copyButton.textContent = 'Copied!'
-  })
 
   message.textContent = LOADING_MESSAGES[method]
 
@@ -919,26 +927,41 @@ var App = (() => {
         details.hidden = false
       }
 
-      if (status.untransferredAchievements) {
-        const achievements = result.untransferredAchievements
+      if (status.versionTabs) {
+        achievementTable.hidden = true
+        copyButton.hidden = true
 
-        textField.value = [
-          ['Tab', 'Row', 'Achievement'],
-          ...achievements.map(({ tabName, srcRow, achievement }) => [
-            tabName,
-            srcRow,
-            achievement
-          ])
-        ].map(row => row.join('\\t')).join('\\n')
-        textField.hidden = false
-        copyButton.hidden = false
+        list.appendChild(createList(result.versionTabs))
         list.hidden = false
       }
 
-      if (status.versionTabs) {
-        list.appendChild(createList(result.versionTabs))
-        textField.hidden = true
-        copyButton.hidden = true
+      if (status.untransferredAchievements) {
+        copyButton.addEventListener('click', async () => {
+          const achievements = [
+            ['Tab', 'Row', 'Achievement'],
+            ...result.untransferredAchievements.map(
+              ({ tabName, srcRow, achievement }) => [tabName, srcRow, achievement]
+            )
+          ]
+
+          const text = achievements.map(row => row.join('\\t')).join('\\n')
+
+          await navigator.clipboard.writeText(text)
+
+          copyButton.textContent = 'Copied!'
+        })
+        result.untransferredAchievements.forEach(({ tabName, srcRow, achievement }) => {
+          const row = document.createElement('tr')
+
+            ;[tabName, srcRow, achievement].forEach((value) => {
+              const cell = document.createElement('td')
+              cell.textContent = value
+              row.appendChild(cell)
+            })
+
+          achievementRows.appendChild(row)
+        })
+
         list.hidden = false
       }
     })
