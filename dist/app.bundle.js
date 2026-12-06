@@ -740,6 +740,7 @@ var App = (() => {
     }
 
     main {
+      margin: 0 auto 16px;
       flex: 1;
       min-height: 0;
       display: flex;
@@ -768,7 +769,7 @@ var App = (() => {
     }
 
     #details {
-      margin-bottom: 16px;
+      margin-bottom: 8px;
       flex: 1;
       min-height: 0;
       overflow-y: auto;
