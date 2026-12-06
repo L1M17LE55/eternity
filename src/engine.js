@@ -84,22 +84,7 @@ export function updateTracker() {
 }
 
 export function importProgress(sourceTrackerId) {
-  if (sourceTrackerId === TEMPLATE_TRACKER_ID) {
-    return {
-      op: 'import',
-      status: 'source-id-matches-template'
-    }
-  }
-
   const currentTracker = SpreadsheetApp.getActiveSpreadsheet()
-
-  if (sourceTrackerId === currentTracker.getId()) {
-    return {
-      op: 'import',
-      status: 'source-id-matches-current'
-    }
-  }
-
   const sourceTracker = SpreadsheetApp.openById(sourceTrackerId)
   const sourceTabMap = createTabMap_(sourceTracker, VERSION_TABS)
   const sourceTabs = Object.keys(sourceTabMap)
