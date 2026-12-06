@@ -759,6 +759,14 @@ var App = (() => {
       text-shadow: -2px 2px 4px rgba(0, 0, 0, 1);
     }
 
+    main:not(:has(> :not([hidden]))) {
+      display: none;
+    }
+
+    #message[hidden] {
+      display: none;
+    }
+
     #details {
       display: flex;
       flex-direction: column;
