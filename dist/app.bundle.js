@@ -701,8 +701,6 @@ var App = (() => {
     html,
     body {
       margin: 0;
-      padding: 0;
-      width: 100%;
       height: 100%;
       overflow: hidden;
     }
@@ -710,6 +708,8 @@ var App = (() => {
     body {
       position: relative;
       isolation: isolate;
+      display: flex;
+      flex-direction: column;
     }
 
     body::before {
@@ -726,12 +726,8 @@ var App = (() => {
     }
 
     header h1 {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
       padding: 16px;
-      margin: 0 auto;
+      margin: 0;
       font-family: 'Zen Kaku Gothic New', sans-serif;
       font-size: 13px;
       font-weight: 500;
@@ -739,11 +735,14 @@ var App = (() => {
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: #ffffff;
-      background: transparent;
       text-shadow: 0 0 6px rgba(255, 255, 255, 1);
     }
 
     main {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
       text-align: center;
       width: 80%;
       margin: 0 auto;
@@ -768,6 +767,9 @@ var App = (() => {
     }
 
     #details {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
       display: flex;
       margin-top: 8px;
       flex-direction: column;
@@ -778,10 +780,15 @@ var App = (() => {
       display: none;
     }
 
+    footer {
+      margin-top: auto;
+      flex: 0 0 48px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
     .spinner-container {
-      position: absolute;
-      bottom: 0;
-      left: 0;
       width: 100%;
       height: 48px;
       display: flex;
@@ -795,7 +802,7 @@ var App = (() => {
       animation: spin 2.5s linear infinite;
     }
 
-    #spinner.hidden {
+    #spinner[hidden] {
       display: none;
     }
 
@@ -903,13 +910,12 @@ var App = (() => {
           groups.set(tabName, [])
         }
 
-        groups.get(tabName).push(\`\${achievement} [Row \${srcRow}]\`)
+        groups.get(tabName).push(\`\${achievement} (row \${srcRow})\`)
       })
 
       details.textContent = [...groups]
         .map(([tabName, entries]) =>
-          \`\${tabName.replace(/^V\\d+\\s*-\\s*/, '')}\\n\${entries.join('\\n')}\`
-        )
+          \`\${tabName}\\n\${entries.join('\\n')}\`)
         .join('\\n\\n')
 
       details.hidden = false
@@ -920,7 +926,7 @@ var App = (() => {
         const statusKey = \`\${result.op}:\${result.status}\`
         const status = STATUSES[statusKey]
 
-        spinner.classList.add('hidden')
+        spinner.hidden = true
         title.textContent = status.title
 
         if (status.message) {
@@ -933,7 +939,7 @@ var App = (() => {
         }
       })
       .withFailureHandler((error) => {
-        spinner.classList.add('hidden')
+        spinner.hidden = true
         title.textContent = 'Something went wrong :('
         message.textContent = error.message
         message.hidden = false
