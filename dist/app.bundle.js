@@ -726,6 +726,7 @@ var App = (() => {
     }
 
     header h1 {
+      text-align: center;
       padding: 16px;
       margin: 0;
       font-family: 'Zen Kaku Gothic New', sans-serif;
@@ -767,6 +768,7 @@ var App = (() => {
     }
 
     #details {
+      margin-bottom: 16px;
       flex: 1;
       min-height: 0;
       overflow-y: auto;
