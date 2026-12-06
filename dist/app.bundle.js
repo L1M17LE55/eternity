@@ -725,7 +725,7 @@ var App = (() => {
       z-index: -1;
     }
 
-    header {
+    header h1 {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -763,6 +763,10 @@ var App = (() => {
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    #details[hidden] {
+      display: none;
     }
 
     .achievement {
@@ -940,7 +944,7 @@ var App = (() => {
         }
 
         if (status.untransferredAchievements) {
-          createAchievementList(status.untransferredAchievements)
+          createAchievementList(result.untransferredAchievements)
         }
       })
       .withFailureHandler((error) => {
