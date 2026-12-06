@@ -31,14 +31,15 @@
       position: absolute;
       inset: 0 0 48px 0;
       border-radius: 16px;
-
       background:
-        url('https://raw.githubusercontent.com/L1M17LE55/eternity/refs/heads/dev/assets/modal-background.webp') center / cover no-repeat;
-
+        url('https://raw.githubusercontent.com/L1M17LE55/eternity/refs/heads/dev/assets/modal-background.webp');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
       z-index: -1;
     }
 
-    #message {
+    header {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -56,8 +57,8 @@
       text-shadow: 0 0 6px rgba(255, 255, 255, 1);
     }
 
-    #details,
-    #list {
+    main {
+      text-align: center;
       width: 80%;
       margin: 0 auto;
       padding: 8px;
@@ -73,15 +74,26 @@
     }
 
     #details {
-      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    #list ul {
-      width: fit-content;
-      max-width: 100%;
-      margin: 0 auto;
-      padding-left: 24px;
+    .achievement {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
       text-align: left;
+    }
+
+    .pill {
+      padding: 2px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 10px;
+      white-space: nowrap;
     }
 
     .spinner-container {
@@ -95,13 +107,13 @@
       align-items: center;
     }
 
-    .spinner {
+    #spinner {
       width: 32px;
       height: 32px;
       animation: spin 2.5s linear infinite;
     }
 
-    .spinner.hidden {
+    #spinner.hidden {
       display: none;
     }
 
@@ -127,164 +139,133 @@
   <div id="method-data" data-payload="<?= payload ?>"></div>
 
   <header>
-    <h1 id="message"></h1>
+    <h1 id="title"></h1>
   </header>
 
-  <div id="details" hidden></div>
+  <main>
+    <div id="message" hidden></div>
+    <div id="details" hidden></div>
+  </main>
 
-  <div id="list" hidden>
-    <table id="achievement-table">
-      <thead>
-        <tr>
-          <th>Sheet</th>
-          <th>Row</th>
-          <th>Achievement</th>
-        </tr>
-      </thead>
-      <tbody id="achievement-rows"></tbody>
-    </table>
-
-    <div id="button-container">
-      <button id="copy-button">Copy</button>
+  <footer>
+    <div class="spinner-container">
+      <svg id="spinner" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314.09 314.09">
+        <path fill="#af8ec1" d="M270,217.38l0,0a127.47,127.47,0,0,1-160.49,57.53c.77.05,43.6,2.93,57.78-7.87,0,0-69.5-8.18-68.47-83.46,0,0,8.51,14.64,23.84,14.64s25.89-18.39,25.89-36.45-21.46-41.22-45.65-41.22S38.61,141.08,47.78,221.07A127.39,127.39,0,0,1,80.21,56.12C79.26,57.54,55.83,92.51,58,110c0,0,42-56,106.57-17.28,0,0-17,0-24.65,13.26s2.9,31.62,18.51,40.69,46.43,2.15,58.58-18.76S231.57,62,157.81,29.71h.05A127.36,127.36,0,0,1,283.55,136.58c-.62-1.17-20.39-38.71-36.9-45.1.42.93,28.88,63.79-35.34,102,0,0,8-14.92,0-28s-29.22-12.45-44.61-3-23.9,39.85-11.26,60.47S206.61,267,270,217.38Z"/>
+      </svg>
     </div>
-  </div>
+  </footer>
 
-  <div class="spinner-container">
-    <svg id="spinner" class="spinner" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314.09 314.09">
-      <path fill="#af8ec1" d="M270,217.38l0,0a127.47,127.47,0,0,1-160.49,57.53c.77.05,43.6,2.93,57.78-7.87,0,0-69.5-8.18-68.47-83.46,0,0,8.51,14.64,23.84,14.64s25.89-18.39,25.89-36.45-21.46-41.22-45.65-41.22S38.61,141.08,47.78,221.07A127.39,127.39,0,0,1,80.21,56.12C79.26,57.54,55.83,92.51,58,110c0,0,42-56,106.57-17.28,0,0-17,0-24.65,13.26s2.9,31.62,18.51,40.69,46.43,2.15,58.58-18.76S231.57,62,157.81,29.71h.05A127.36,127.36,0,0,1,283.55,136.58c-.62-1.17-20.39-38.71-36.9-45.1.42.93,28.88,63.79-35.34,102,0,0,8-14.92,0-28s-29.22-12.45-44.61-3-23.9,39.85-11.26,60.47S206.61,267,270,217.38Z"/>
-    </svg>
-  </div>
+  <script>
+    const TITLES = {
+      updateTracker: 'Updating...',
+      importProgress: 'Importing...'
+    }
+
+    const STATUSES = {
+      // Update
+      'update:successful': {
+        title: 'Your tracker was successfully updated'
+      },
+      'update:successful-with-warnings': {
+        title: `Some achievements weren't transferred`,
+        message: `Your tracker was updated, though a few achievements couldn't be transferred. `
+          + 'Please check off the achievements listed below manually:',
+        untransferredAchievements: true
+      },
+      'update:no-updates-available': {
+        title: 'Your tracker is up to date'
+      },
+      // Import
+      'import:successful': {
+        title: 'Your progress was successfully imported'
+      },
+      'import:successful-with-warnings': {
+        title: `Some achievements weren't transferred`,
+        message: `Your progress was imported, though a few achievements couldn't be transferred. `
+          + 'Please check off the achievements listed below manually:',
+        untransferredAchievements: true
+      },
+      'import:no-import-data-available': {
+        title: 'No achievements were found to transfer',
+        message: 'Please make sure that the structure of both spreadsheets matches the template '
+          + '(checkboxes in column A, achievement names in column B).'
+      },
+      'import:no-valid-tabs-in-current': {
+        title: 'No compatible tabs were found',
+        message: 'Your tracker has no tabs to import progress into. '
+          + 'Please make sure that the tabs in both of your spreadsheets have the following names:',
+        versionTabs: true
+      },
+      'import:no-valid-tabs-in-source': {
+        title: 'No compatible tabs were found',
+        message: 'Your old checklist has no tabs to import progress from. '
+          + 'Please make sure that the tabs in both of your spreadsheets have the following names:',
+        versionTabs: true
+      }
+    }
+
+    const { method, args } = JSON.parse(document.getElementById('method-data').dataset.payload)
+
+    const title = document.getElementById('title')
+    const message = document.getElementById('message')
+    const details = document.getElementById('details')
+    const spinner = document.getElementById('spinner')
+
+    title.textContent = TITLES[method]
+
+    function createAchievementList(achievements) {
+      const fragment = document.createDocumentFragment()
+
+      achievements.forEach(({ tabName, srcRow, achievement }) => {
+        const entry = document.createElement('div')
+        entry.className = 'achievement'
+
+        const name = document.createElement('span')
+        name.className = 'achievement-name'
+        name.textContent = achievement
+
+        const sheet = document.createElement('span')
+        sheet.className = 'pill'
+        sheet.textContent = tabName
+
+        const row = document.createElement('span')
+        row.className = 'pill'
+        row.textContent = `Row ${srcRow}`
+
+        entry.append(name, sheet, row)
+        fragment.appendChild(entry)
+      })
+
+      details.replaceChildren(fragment)
+      details.hidden = false
+    }
+
+    google.script.run
+      .withSuccessHandler((result) => {
+        const statusKey = `${result.op}:${result.status}`
+        const status = STATUSES[statusKey]
+
+        spinner.classList.add('hidden')
+        title.textContent = status.title
+
+        if (status.message) {
+          message.textContent = status.message
+          message.hidden = false
+        }
+
+        if (status.untransferredAchievements) {
+          createAchievementList(status.untransferredAchievements)
+        }
+      })
+      .withFailureHandler((error) => {
+        spinner.classList.add('hidden')
+        title.textContent = 'Something went wrong :('
+        message.textContent = error.message
+        message.hidden = false
+      })
+      .invoke(method, ...args)
+  </script>
 
 </body>
-
-<script>
-  const LOADING_MESSAGES = {
-    updateTracker: 'Updating...',
-    importProgress: 'Importing...'
-  }
-
-  const STATUSES = {
-    // Update
-    'update:successful': {
-      message: 'Your tracker was successfully updated'
-    },
-    'update:successful-with-warnings': {
-      message: `Some achievements weren't transferred`,
-      details: `Your tracker was updated, though a few achievements couldn't be transferred. `
-        + 'Please check off the achievements listed below manually:',
-      untransferredAchievements: true
-    },
-    'update:no-updates-available': {
-      message: 'Your tracker is up to date'
-    },
-    // Import
-    'import:successful': {
-      message: 'Your progress was successfully imported'
-    },
-    'import:successful-with-warnings': {
-      message: `Some achievements weren't transferred`,
-      details: `Your progress was imported, though a few achievements couldn't be transferred. `
-        + 'Please check off the achievements listed below manually:',
-      untransferredAchievements: true
-    },
-    'import:no-import-data-available': {
-      message: 'No achievements were found to transfer',
-      details: 'Please make sure that the structure of both spreadsheets matches the template '
-        + '(checkboxes in column A, achievement names in column B).'
-    },
-    'import:no-valid-tabs-in-current': {
-      message: 'No compatible tabs were found',
-      details: `Your tracker doesn't have any compatible tabs to import progress into. `
-        + 'Please make sure that the tabs in both of your spreadsheets have the following names:',
-      versionTabs: true
-    },
-    'import:no-valid-tabs-in-source': {
-      message: 'No compatible tabs were found',
-      details: `Your old checklist doesn't have any compatible tabs to import progress from. `
-        + 'Please make sure that the tabs in both of your spreadsheets have the following names:',
-      versionTabs: true
-    }
-  }
-
-  function createList(items) {
-    const list = document.createElement('ul')
-
-    items.forEach((item) => {
-      const li = document.createElement('li')
-      li.textContent = item
-      list.appendChild(li)
-    })
-
-    return list
-  }
-
-  const { method, args } = JSON.parse(document.getElementById('method-data').dataset.payload)
-
-  const message = document.getElementById('message')
-  const details = document.getElementById('details')
-  const list = document.getElementById('list')
-  const achievementTable = document.getElementById('achievement-table')
-  const achievementRows = document.getElementById('achievement-rows')
-  const copyButton = document.getElementById('copy-button')
-
-  message.textContent = LOADING_MESSAGES[method]
-
-  google.script.run
-    .withSuccessHandler((result) => {
-      const statusKey = `${result.op}:${result.status}`
-      const status = STATUSES[statusKey]
-
-      message.textContent = status.message
-
-      if (status.details) {
-        details.textContent = status.details
-        details.hidden = false
-      }
-
-      if (status.versionTabs) {
-        achievementTable.hidden = true
-        copyButton.hidden = true
-
-        list.appendChild(createList(result.versionTabs))
-        list.hidden = false
-      }
-
-      if (status.untransferredAchievements) {
-        copyButton.addEventListener('click', async () => {
-          const achievements = [
-            ['Tab', 'Row', 'Achievement'],
-            ...result.untransferredAchievements.map(
-              ({ tabName, srcRow, achievement }) => [tabName, srcRow, achievement]
-            )
-          ]
-
-          const text = achievements.map(row => row.join('\t')).join('\n')
-
-          await navigator.clipboard.writeText(text)
-
-          copyButton.textContent = 'Copied!'
-        })
-        result.untransferredAchievements.forEach(({ tabName, srcRow, achievement }) => {
-          const row = document.createElement('tr')
-
-            ;[tabName, srcRow, achievement].forEach((value) => {
-              const cell = document.createElement('td')
-              cell.textContent = value
-              row.appendChild(cell)
-            })
-
-          achievementRows.appendChild(row)
-        })
-
-        list.hidden = false
-      }
-    })
-    .withFailureHandler((error) => {
-      message.textContent = 'Something went wrong :('
-      details.textContent = error.message
-      details.hidden = false
-    })
-    .invoke(method, ...args)
-</script>
 
 </html>
