@@ -727,8 +727,7 @@ var App = (() => {
 
     header h1 {
       text-align: center;
-      padding: 16px;
-      margin: 0;
+      margin: 16px 0;
       font-family: 'Zen Kaku Gothic New', sans-serif;
       font-size: 13px;
       font-weight: 500;
@@ -740,8 +739,6 @@ var App = (() => {
     }
 
     main {
-      margin: 0 auto 16px;
-      flex: 1;
       min-height: 0;
       display: flex;
       flex-direction: column;
@@ -749,6 +746,7 @@ var App = (() => {
       width: 80%;
       margin: 0 auto;
       padding: 8px;
+      margin-bottom: 16px;
       background: rgba(0, 0, 0, 0.1);
       backdrop-filter: blur(4px);
       font-family: 'Zen Kaku Gothic New', sans-serif;
@@ -756,7 +754,7 @@ var App = (() => {
       font-weight: 400;
       line-height: 1.2;
       letter-spacing: 0.08em;
-      color: rgba(255, 255, 255, 0.8);
+      color: rgba(255, 255, 255, 1);
       text-shadow: -2px 2px 4px rgba(0, 0, 0, 1);
     }
 
@@ -769,14 +767,16 @@ var App = (() => {
     }
 
     #details {
-      margin-bottom: 8px;
       flex: 1;
       min-height: 0;
       overflow-y: auto;
       display: flex;
       margin-top: 8px;
+      padding: 2px;
       flex-direction: column;
       white-space: pre-line;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
     }
 
     #details[hidden] {
@@ -831,67 +831,115 @@ var App = (() => {
   <div id="method-data" data-payload="<?= payload ?>"></div>
 
   <header>
-    <h1 id="title"></h1>
+    <h1 id="title">Your tracker was updated</h1>
   </header>
 
   <main>
-    <div id="message" hidden></div>
-    <div id="details" hidden></div>
+    <div id="message">
+      Make sure both spreadsheets follow the template layout (checkboxes in column A, achievement names in column B).
+    </div>
+
+    <div id="details">V7 - Snezhnaya
+      A New Journey Begins (row 42)
+      The Long Road Ahead (row 58)
+      A Moment of Peace (row 76)
+
+      V6 - Nod-Krai
+      Echoes of the Past (row 31)
+      Beneath the Crimson Moon (row 49)
+      A Promise Fulfilled (row 83)
+
+      V5 - Natlan
+      The Final Curtain (row 24)
+      Secrets of the Deep (row 67)
+      A Journey Remembered (row 91)
+
+      V4 - Fontaine
+      The Last Experiment (row 35)
+      A Tale of Two Cities (row 62)
+      The Truth Revealed (row 88)
+
+      V3 - Sumeru
+      A Long-Awaited Reunion (row 28)
+      The Price of Wisdom (row 54)
+      The Eternal Oasis (row 79)
+
+      V2 - Inazuma
+      A Distant Memory (row 33)
+      The Sakura's Favor (row 61)
+      The Shogun's Legacy (row 95)</div>
   </main>
 
+  <!-- <main>
+    <div id="message" hidden></div>
+    <div id="details" hidden></div>
+  </main> -->
+
   <footer>
+
+    <div class="button-container">
+      <button id="close" hidden>Close</button>
+      <button id="copy" hidden>Copy</button>
+    </div>
+
     <div class="spinner-container">
       <svg id="spinner" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314.09 314.09">
         <path fill="#af8ec1" d="M270,217.38l0,0a127.47,127.47,0,0,1-160.49,57.53c.77.05,43.6,2.93,57.78-7.87,0,0-69.5-8.18-68.47-83.46,0,0,8.51,14.64,23.84,14.64s25.89-18.39,25.89-36.45-21.46-41.22-45.65-41.22S38.61,141.08,47.78,221.07A127.39,127.39,0,0,1,80.21,56.12C79.26,57.54,55.83,92.51,58,110c0,0,42-56,106.57-17.28,0,0-17,0-24.65,13.26s2.9,31.62,18.51,40.69,46.43,2.15,58.58-18.76S231.57,62,157.81,29.71h.05A127.36,127.36,0,0,1,283.55,136.58c-.62-1.17-20.39-38.71-36.9-45.1.42.93,28.88,63.79-35.34,102,0,0,8-14.92,0-28s-29.22-12.45-44.61-3-23.9,39.85-11.26,60.47S206.61,267,270,217.38Z"/>
       </svg>
     </div>
+
   </footer>
 
   <script>
-    const TITLES = {
-      updateTracker: 'Updating...',
-      importProgress: 'Importing...'
-    }
-
     const STATUSES = {
+      // Loading
+      'updateTracker': {
+        title: 'Updating...'
+      },
+      'importProgress': {
+        title: 'Importing...'
+      },
       // Update
       'update:successful': {
         title: 'Your tracker was successfully updated'
       },
       'update:successful-with-warnings': {
-        title: \`Some achievements weren't transferred\`,
-        message: \`Your tracker was updated, though a few achievements couldn't be transferred. \`
-          + 'Please check off the achievements listed below manually:',
+        title: 'Your tracker was updated',
+        message: \`Some achievements couldn't be transferred. \`
+          + 'Please check them off in your tracker manually. '
+          + 'You can copy the list below for reference:',
         untransferredAchievements: true
       },
       'update:no-updates-available': {
-        title: 'Your tracker is up to date'
+        title: 'Your tracker is up to date',
+        message: 'Come back to check for updates later.'
       },
       // Import
       'import:successful': {
         title: 'Your progress was successfully imported'
       },
       'import:successful-with-warnings': {
-        title: \`Some achievements weren't transferred\`,
-        message: \`Your progress was imported, though a few achievements couldn't be transferred. \`
-          + 'Please check off the achievements listed below manually:',
+        title: 'Your progress was imported',
+        message: \`Some achievements couldn't be transferred. \`
+          + 'Please check them off in your tracker manually. '
+          + 'You can copy the list below for reference:',
         untransferredAchievements: true
       },
       'import:no-import-data-available': {
-        title: 'No achievements were found to transfer',
-        message: 'Please make sure that the structure of both spreadsheets matches the template '
+        title: 'No achievements found to transfer',
+        message: 'Make sure both spreadsheets follow the template layout '
           + '(checkboxes in column A, achievement names in column B).'
       },
       'import:no-valid-tabs-in-current': {
-        title: 'No compatible tabs were found',
+        title: 'No compatible tabs found',
         message: 'Your tracker has no tabs to import progress into. '
-          + 'Please make sure that the tabs in both of your spreadsheets have the following names:',
+          + 'Make sure the tabs in both spreadsheets have these names:',
         versionTabs: true
       },
       'import:no-valid-tabs-in-source': {
-        title: 'No compatible tabs were found',
+        title: 'No compatible tabs found',
         message: 'Your old checklist has no tabs to import progress from. '
-          + 'Please make sure that the tabs in both of your spreadsheets have the following names:',
+          + 'Make sure the tabs in both spreadsheets have these names:',
         versionTabs: true
       }
     }
@@ -903,7 +951,7 @@ var App = (() => {
     const details = document.getElementById('details')
     const spinner = document.getElementById('spinner')
 
-    title.textContent = TITLES[method]
+    title.textContent = STATUSES[method].title
 
     function createAchievementList(achievements) {
       const groups = new Map()
@@ -926,10 +974,10 @@ var App = (() => {
 
     google.script.run
       .withSuccessHandler((result) => {
+        spinner.hidden = true
+
         const statusKey = \`\${result.op}:\${result.status}\`
         const status = STATUSES[statusKey]
-
-        spinner.hidden = true
         title.textContent = status.title
 
         if (status.message) {
@@ -943,6 +991,7 @@ var App = (() => {
       })
       .withFailureHandler((error) => {
         spinner.hidden = true
+
         title.textContent = 'Something went wrong :('
         message.textContent = error.message
         message.hidden = false
