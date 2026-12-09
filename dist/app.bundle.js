@@ -356,7 +356,6 @@ var App = (() => {
       align-items: center;
       font-weight: 400;
       letter-spacing: 0.28em;
-      white-space: nowrap;
       color: #ffffff;
       text-shadow: 0 0 6px #ffffff;
     }
@@ -447,16 +446,11 @@ var App = (() => {
       box-shadow: none;
     }
 
-    .action-desc {
+    .action-description {
+      position: relative;
+      isolation: isolate;
       margin-top: 8px;
-      padding: 8px 20px;
-      background: rgba(0, 0, 0, 0.1);
-      backdrop-filter: blur(4px);
-      mask-image: linear-gradient(to right,
-          transparent 0%,
-          black 10%,
-          black 90%,
-          transparent 100%);
+      padding: 8px 16px;
       font-family: 'Zen Kaku Gothic New', sans-serif;
       font-size: 12px;
       font-weight: 400;
@@ -465,6 +459,20 @@ var App = (() => {
       text-align: center;
       color: rgba(255, 255, 255, 0.8);
       text-shadow: -2px 2px 4px rgba(0, 0, 0, 1);
+    }
+
+    .action-description::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(4px);
+      mask-image: linear-gradient(to right,
+          transparent 0%,
+          black 10%,
+          black 90%,
+          transparent 100%);
     }
 
     /* FOOTER */
@@ -570,7 +578,7 @@ var App = (() => {
 
       <button id="update-tracker">Update tracker</button>
 
-      <p class="action-desc">
+      <p class="action-description">
         Click "Update tracker" to get the latest changes from the template.<br>
         Current template version: <?= trackerVersion ?>
       </p>
@@ -581,7 +589,7 @@ var App = (() => {
 
       <button id="import-progress">Import progress</button>
 
-      <p class="action-desc">
+      <p class="action-description">
         Click "Import progress" to transfer your achievement progress from an old Wonders of the World checklist.
       </p>
 
@@ -698,16 +706,19 @@ var App = (() => {
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
 
   <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     html,
     body {
-      margin: 0;
       height: 100%;
       overflow: hidden;
     }
 
     body {
-      position: relative;
-      isolation: isolate;
       display: flex;
       flex-direction: column;
     }
@@ -727,9 +738,9 @@ var App = (() => {
 
     header h1 {
       text-align: center;
-      margin: 16px 0;
       font-family: 'Zen Kaku Gothic New', sans-serif;
-      font-size: 13px;
+      margin: 16px;
+      font-size: 16px;
       font-weight: 500;
       line-height: 18px;
       letter-spacing: 0.2em;
@@ -743,16 +754,11 @@ var App = (() => {
       display: flex;
       flex-direction: column;
       text-align: center;
-      width: 80%;
-      margin: 0 auto;
-      padding: 8px;
-      margin-bottom: 16px;
-      background: rgba(0, 0, 0, 0.1);
-      backdrop-filter: blur(4px);
+      width: 100%;
       font-family: 'Zen Kaku Gothic New', sans-serif;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 400;
-      line-height: 1.2;
+      line-height: 1.4;
       letter-spacing: 0.08em;
       color: rgba(255, 255, 255, 1);
       text-shadow: -2px 2px 4px rgba(0, 0, 0, 1);
@@ -762,31 +768,85 @@ var App = (() => {
       display: none;
     }
 
+    #message {
+      position: relative;
+      isolation: isolate;
+      text-align: center;
+      width: 80%;
+      margin: 0 auto;
+      padding: 8px 24px;
+    }
+
+    #message::before,
+    .tab-container::before,
+    .achievement-container::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(circle at center,
+          rgba(0, 0, 0, 0.3) 0%,
+          rgba(0, 0, 0, 0.1) 100%);
+      backdrop-filter: blur(4px);
+      mask-image: linear-gradient(to right,
+          transparent 0%,
+          black 10%,
+          black 90%,
+          transparent 100%);
+    }
+
     #message[hidden] {
       display: none;
     }
 
-    #details {
+    .details-container {
+      position: relative;
+      isolation: isolate;
       flex: 1;
-      min-height: 0;
       overflow-y: auto;
-      display: flex;
-      margin-top: 8px;
-      padding: 2px;
-      flex-direction: column;
-      white-space: pre-line;
+      font-size: 12px;
+      width: 85%;
+      margin: 8px auto 24px;
       scrollbar-width: thin;
+      scrollbar-gutter: stable both-edges;
       scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
     }
 
-    #details[hidden] {
+    .details-container[hidden] {
       display: none;
     }
 
+    #details {
+      width: 80cqw;
+      margin: 0 auto;
+    }
+
+    .tab-container {
+      display: inline-block;
+      position: relative;
+      isolation: isolate;
+      text-transform: uppercase;
+      width: 100%;
+    }
+
+    .achievement-container {
+      display: grid;
+      text-align: left;
+      grid-template-columns: 1fr auto;
+      margin: 8px auto;
+      gap: 2px;
+      padding: 4px 24px;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .row {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
     footer {
-      margin-top: auto;
       flex: 0 0 48px;
-      display: flex;
       justify-content: center;
       align-items: center;
     }
@@ -835,39 +895,35 @@ var App = (() => {
   </header>
 
   <main>
-    <div id="message">
-      Make sure both spreadsheets follow the template layout (checkboxes in column A, achievement names in column B).
+    <p id="message">
+      Some achievements couldn't be transferred. Please check them off in your tracker manually. You can copy them for reference.
+    </p>
+
+    <div class="details-container">
+      <div id="details">
+        <div class="tab-container">V7 - Snezhnaya</div>
+        <div class="achievement-container">
+          <span class="name">A New Journey</span><span class="row">row 42</span>
+          <span class="name">A New Begins</span><span class="row">row 35</span>
+          <span class="name">New Journey Begins</span><span class="row">row 12</span>
+        </div>
+
+        <div class="tab-container">V7 - Snezhnaya</div>
+        <div class="achievement-container">
+          <span class="name">A New Begins</span><span class="row">row 6</span>
+          <span class="name">A Journey Begins</span><span class="row">row 42</span>
+          <span class="name">A New Journey Begins Begins</span><span class="row">row 42</span>
+          <span class="name">New New Journey Begins</span><span class="row">row 42</span>
+        </div>
+
+        <div class="tab-container">V7 - Snezhnaya</div>
+        <div class="achievement-container">
+          <span class="name">A New Journey Begins</span><span class="row">row 42</span>
+          <span class="name">A New Journey Begins</span><span class="row">row 42</span>
+          <span class="name">A New Journey Begins</span><span class="row">row 42</span>
+        </div>
+      </div>
     </div>
-
-    <div id="details">V7 - Snezhnaya
-      A New Journey Begins (row 42)
-      The Long Road Ahead (row 58)
-      A Moment of Peace (row 76)
-
-      V6 - Nod-Krai
-      Echoes of the Past (row 31)
-      Beneath the Crimson Moon (row 49)
-      A Promise Fulfilled (row 83)
-
-      V5 - Natlan
-      The Final Curtain (row 24)
-      Secrets of the Deep (row 67)
-      A Journey Remembered (row 91)
-
-      V4 - Fontaine
-      The Last Experiment (row 35)
-      A Tale of Two Cities (row 62)
-      The Truth Revealed (row 88)
-
-      V3 - Sumeru
-      A Long-Awaited Reunion (row 28)
-      The Price of Wisdom (row 54)
-      The Eternal Oasis (row 79)
-
-      V2 - Inazuma
-      A Distant Memory (row 33)
-      The Sakura's Favor (row 61)
-      The Shogun's Legacy (row 95)</div>
   </main>
 
   <!-- <main>
@@ -927,7 +983,7 @@ var App = (() => {
       },
       'import:no-import-data-available': {
         title: 'No achievements found to transfer',
-        message: 'Make sure both spreadsheets follow the template layout '
+        message: 'Make sure both of your spreadsheets follow the layout:\\n'
           + '(checkboxes in column A, achievement names in column B).'
       },
       'import:no-valid-tabs-in-current': {
@@ -954,22 +1010,36 @@ var App = (() => {
     title.textContent = STATUSES[method].title
 
     function createAchievementList(achievements) {
-      const groups = new Map()
+      const tabs = new Map()
 
       achievements.forEach(({ tabName, srcRow, achievement }) => {
-        if (!groups.has(tabName)) {
-          groups.set(tabName, [])
+        if (!tabs.has(tabName)) {
+          tabs.set(tabName, [])
         }
 
-        groups.get(tabName).push(\`\${achievement} (row \${srcRow})\`)
+        tabs.get(tabName).push({ srcRow, achievement })
       })
 
-      details.textContent = [...groups]
-        .map(([tabName, entries]) =>
-          \`\${tabName}\\n\${entries.join('\\n')}\`)
-        .join('\\n\\n')
+      tabs.forEach((items, tabName) => {
+        const tabSpan = document.createElement('span')
+        tabSpan.className = 'tab'
+        tabSpan.textContent = tabName
+        details.append(tabSpan)
 
-      details.hidden = false
+        items.forEach(({ srcRow, achievement }) => {
+          const achievementSpan = document.createElement('span')
+          achievementSpan.className = 'achievement'
+          achievementSpan.textContent = achievement
+
+          const rowSpan = document.createElement('span')
+          rowSpan.className = 'row'
+          rowSpan.textContent = \` / row \${srcRow}\`
+
+          details.append(achievementSpan, rowSpan, document.createElement('br'))
+        })
+
+        details.append(document.createElement('br'))
+      })
     }
 
     google.script.run
