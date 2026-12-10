@@ -1025,7 +1025,7 @@ var App = (() => {
 
       tabs.forEach((items, tabName) => {
         const tabContainer = document.createElement('div')
-        tabContainer.className = 'tab-container'
+        tabContainer.className = 'achievement-tab-container'
         tabContainer.textContent = tabName
 
         const achievementContainer = document.createElement('div')
