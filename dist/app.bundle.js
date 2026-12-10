@@ -349,7 +349,6 @@ var App = (() => {
       background-repeat: no-repeat;
     }
 
-    /* HEADER */
     header h1 {
       display: flex;
       justify-content: center;
@@ -375,12 +374,11 @@ var App = (() => {
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 36px;
+      gap: 32px;
       margin-top: 24px;
       z-index: 1;
     }
 
-    /* BUTTONS */
     .action button {
       display: flex;
       flex-direction: column;
@@ -393,7 +391,6 @@ var App = (() => {
       font-family: 'Zen Kaku Gothic New', sans-serif;
       font-size: 13px;
       font-weight: 500;
-      line-height: 18px;
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: #ffffff;
@@ -466,7 +463,9 @@ var App = (() => {
       position: absolute;
       inset: 0;
       z-index: -1;
-      background: rgba(0, 0, 0, 0.1);
+      background: radial-gradient(circle at center,
+          rgba(0, 0, 0, 0.3) 0%,
+          rgba(0, 0, 0, 0) 100%);
       backdrop-filter: blur(4px);
       mask-image: linear-gradient(to right,
           transparent 0%,
@@ -475,7 +474,6 @@ var App = (() => {
           transparent 100%);
     }
 
-    /* FOOTER */
     footer {
       margin-top: auto;
       font-family: 'Orbitron', sans-serif;
@@ -509,7 +507,6 @@ var App = (() => {
       border-radius: 80% 15% 75% 25% / 75% 25% 80% 15%;
       box-shadow: 0 0 6px 1px rgba(255, 175, 230, 0.4);
       transform-style: preserve-3d;
-
       animation:
         fall linear infinite,
         drift ease-in-out infinite alternate,
@@ -714,6 +711,7 @@ var App = (() => {
 
     html,
     body {
+      width: 100%;
       height: 100%;
       overflow: hidden;
     }
@@ -737,12 +735,11 @@ var App = (() => {
     }
 
     header h1 {
+      margin: 16px;
       text-align: center;
       font-family: 'Zen Kaku Gothic New', sans-serif;
-      margin: 16px;
       font-size: 16px;
       font-weight: 500;
-      line-height: 18px;
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: #ffffff;
@@ -752,6 +749,7 @@ var App = (() => {
     main {
       min-height: 0;
       display: flex;
+      flex: 1;
       flex-direction: column;
       text-align: center;
       width: 100%;
@@ -764,67 +762,64 @@ var App = (() => {
       text-shadow: -2px 2px 4px rgba(0, 0, 0, 1);
     }
 
-    main:not(:has(> :not([hidden]))) {
-      display: none;
-    }
-
-    #message {
+    .message-container,
+    .tab-container,
+    .achievement-container {
       position: relative;
       isolation: isolate;
-      text-align: center;
-      width: 80%;
-      margin: 0 auto;
-      padding: 8px 24px;
     }
 
-    #message::before,
+    .message-container::before,
     .tab-container::before,
     .achievement-container::before {
       content: "";
       position: absolute;
       inset: 0;
-      z-index: -1;
       background: radial-gradient(circle at center,
           rgba(0, 0, 0, 0.3) 0%,
-          rgba(0, 0, 0, 0.1) 100%);
+          rgba(0, 0, 0, 0) 100%);
       backdrop-filter: blur(4px);
       mask-image: linear-gradient(to right,
           transparent 0%,
           black 10%,
           black 90%,
           transparent 100%);
+      z-index: -1;
     }
 
-    #message[hidden] {
-      display: none;
+    [hidden] {
+      display: none !important;
     }
 
-    .details-container {
-      position: relative;
-      isolation: isolate;
+    .message-container {
+      text-align: center;
+      width: 80%;
+      margin: 0 auto;
+      padding: 8px 24px;
+    }
+
+    .scroll-container {
       flex: 1;
       overflow-y: auto;
       font-size: 12px;
-      width: 85%;
-      margin: 8px auto 24px;
+      width: 84%;
+      margin: 16px auto 24px;
       scrollbar-width: thin;
       scrollbar-gutter: stable both-edges;
       scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
     }
 
-    .details-container[hidden] {
+    .scroll-container:not(:has(> :not([hidden]))) {
       display: none;
     }
 
-    #details {
-      width: 80cqw;
+    .details-container {
+      width: 80vw;
       margin: 0 auto;
     }
 
     .tab-container {
       display: inline-block;
-      position: relative;
-      isolation: isolate;
       text-transform: uppercase;
       width: 100%;
     }
@@ -836,8 +831,6 @@ var App = (() => {
       margin: 8px auto;
       gap: 2px;
       padding: 4px 24px;
-      position: relative;
-      isolation: isolate;
     }
 
     .row {
@@ -846,12 +839,6 @@ var App = (() => {
     }
 
     footer {
-      flex: 0 0 48px;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .spinner-container {
       width: 100%;
       height: 48px;
       display: flex;
@@ -862,11 +849,7 @@ var App = (() => {
     #spinner {
       width: 32px;
       height: 32px;
-      animation: spin 2.5s linear infinite;
-    }
-
-    #spinner[hidden] {
-      display: none;
+      animation: spin 2s linear infinite;
     }
 
     @keyframes spin {
@@ -891,16 +874,14 @@ var App = (() => {
   <div id="method-data" data-payload="<?= payload ?>"></div>
 
   <header>
-    <h1 id="title">Your tracker was updated</h1>
+    <h1 id="title"></h1>
   </header>
 
   <main>
-    <p id="message">
-      Some achievements couldn't be transferred. Please check them off in your tracker manually. You can copy them for reference.
-    </p>
+    <div id="message" class="message-container"></div>
 
-    <div class="details-container">
-      <div id="details">
+    <!-- <div class="scroll-container">
+      <div id="details" class="details-container">
         <div class="tab-container">V7 - Snezhnaya</div>
         <div class="achievement-container">
           <span class="name">A New Journey</span><span class="row">row 42</span>
@@ -923,13 +904,8 @@ var App = (() => {
           <span class="name">A New Journey Begins</span><span class="row">row 42</span>
         </div>
       </div>
-    </div>
+    </div> -->
   </main>
-
-  <!-- <main>
-    <div id="message" hidden></div>
-    <div id="details" hidden></div>
-  </main> -->
 
   <footer>
 
@@ -938,11 +914,9 @@ var App = (() => {
       <button id="copy" hidden>Copy</button>
     </div>
 
-    <div class="spinner-container">
-      <svg id="spinner" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314.09 314.09">
-        <path fill="#af8ec1" d="M270,217.38l0,0a127.47,127.47,0,0,1-160.49,57.53c.77.05,43.6,2.93,57.78-7.87,0,0-69.5-8.18-68.47-83.46,0,0,8.51,14.64,23.84,14.64s25.89-18.39,25.89-36.45-21.46-41.22-45.65-41.22S38.61,141.08,47.78,221.07A127.39,127.39,0,0,1,80.21,56.12C79.26,57.54,55.83,92.51,58,110c0,0,42-56,106.57-17.28,0,0-17,0-24.65,13.26s2.9,31.62,18.51,40.69,46.43,2.15,58.58-18.76S231.57,62,157.81,29.71h.05A127.36,127.36,0,0,1,283.55,136.58c-.62-1.17-20.39-38.71-36.9-45.1.42.93,28.88,63.79-35.34,102,0,0,8-14.92,0-28s-29.22-12.45-44.61-3-23.9,39.85-11.26,60.47S206.61,267,270,217.38Z"/>
-      </svg>
-    </div>
+    <svg id="spinner" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314.09 314.09">
+      <path fill="#af8ec1" d="M270,217.38l0,0a127.47,127.47,0,0,1-160.49,57.53c.77.05,43.6,2.93,57.78-7.87,0,0-69.5-8.18-68.47-83.46,0,0,8.51,14.64,23.84,14.64s25.89-18.39,25.89-36.45-21.46-41.22-45.65-41.22S38.61,141.08,47.78,221.07A127.39,127.39,0,0,1,80.21,56.12C79.26,57.54,55.83,92.51,58,110c0,0,42-56,106.57-17.28,0,0-17,0-24.65,13.26s2.9,31.62,18.51,40.69,46.43,2.15,58.58-18.76S231.57,62,157.81,29.71h.05A127.36,127.36,0,0,1,283.55,136.58c-.62-1.17-20.39-38.71-36.9-45.1.42.93,28.88,63.79-35.34,102,0,0,8-14.92,0-28s-29.22-12.45-44.61-3-23.9,39.85-11.26,60.47S206.61,267,270,217.38Z"/>
+    </svg>
 
   </footer>
 
@@ -950,14 +924,17 @@ var App = (() => {
     const STATUSES = {
       // Loading
       'updateTracker': {
-        title: 'Updating...'
+        title: 'Updating...',
+        message: \`Please don't close this pop-up.\`
       },
       'importProgress': {
-        title: 'Importing...'
+        title: 'Importing...',
+        message: \`Please don't close this pop-up.\`
       },
       // Update
       'update:successful': {
-        title: 'Your tracker was successfully updated'
+        title: 'Your tracker was updated',
+        message: 'All your achievements were successfully transferred.'
       },
       'update:successful-with-warnings': {
         title: 'Your tracker was updated',
@@ -972,7 +949,8 @@ var App = (() => {
       },
       // Import
       'import:successful': {
-        title: 'Your progress was successfully imported'
+        title: 'Your progress was imported',
+        message: 'All your achievements were successfully transferred.'
       },
       'import:successful-with-warnings': {
         title: 'Your progress was imported',
@@ -983,8 +961,8 @@ var App = (() => {
       },
       'import:no-import-data-available': {
         title: 'No achievements found to transfer',
-        message: 'Make sure both of your spreadsheets follow the layout:\\n'
-          + '(checkboxes in column A, achievement names in column B).'
+        message: 'Make sure both of your spreadsheets follow the layout:'
+          + 'checkboxes in column A, achievement names in column B.'
       },
       'import:no-valid-tabs-in-current': {
         title: 'No compatible tabs found',
@@ -1008,6 +986,7 @@ var App = (() => {
     const spinner = document.getElementById('spinner')
 
     title.textContent = STATUSES[method].title
+    message.textContent = STATUSES[method].message
 
     function createAchievementList(achievements) {
       const tabs = new Map()
@@ -1021,24 +1000,26 @@ var App = (() => {
       })
 
       tabs.forEach((items, tabName) => {
-        const tabSpan = document.createElement('span')
-        tabSpan.className = 'tab'
-        tabSpan.textContent = tabName
-        details.append(tabSpan)
+        const tabContainer = document.createElement('div')
+        tabContainer.className = 'tab-container'
+        tabContainer.textContent = tabName
+
+        const achievementContainer = document.createElement('div')
+        achievementContainer.className = 'achievement-container'
 
         items.forEach(({ srcRow, achievement }) => {
-          const achievementSpan = document.createElement('span')
-          achievementSpan.className = 'achievement'
-          achievementSpan.textContent = achievement
+          const name = document.createElement('span')
+          name.className = 'name'
+          name.textContent = achievement
 
-          const rowSpan = document.createElement('span')
-          rowSpan.className = 'row'
-          rowSpan.textContent = \` / row \${srcRow}\`
+          const row = document.createElement('span')
+          row.className = 'row'
+          row.textContent = \`row \${srcRow}\`
 
-          details.append(achievementSpan, rowSpan, document.createElement('br'))
+          achievementContainer.append(name, row)
         })
 
-        details.append(document.createElement('br'))
+        details.append(tabContainer, achievementContainer)
       })
     }
 
@@ -1049,11 +1030,7 @@ var App = (() => {
         const statusKey = \`\${result.op}:\${result.status}\`
         const status = STATUSES[statusKey]
         title.textContent = status.title
-
-        if (status.message) {
-          message.textContent = status.message
-          message.hidden = false
-        }
+        message.textContent = status.message
 
         if (status.untransferredAchievements) {
           createAchievementList(result.untransferredAchievements)
@@ -1064,7 +1041,6 @@ var App = (() => {
 
         title.textContent = 'Something went wrong :('
         message.textContent = error.message
-        message.hidden = false
       })
       .invoke(method, ...args)
   </script>
