@@ -880,9 +880,9 @@ var App = (() => {
   <main>
     <div id="message" class="message-container"></div>
 
-    <!-- <div class="scroll-container">
+    <div class="scroll-container">
       <div id="details" class="details-container">
-        <div class="tab-container">V7 - Snezhnaya</div>
+        <!-- <div class="tab-container">V7 - Snezhnaya</div>
         <div class="achievement-container">
           <span class="name">A New Journey</span><span class="row">row 42</span>
           <span class="name">A New Begins</span><span class="row">row 35</span>
@@ -902,9 +902,9 @@ var App = (() => {
           <span class="name">A New Journey Begins</span><span class="row">row 42</span>
           <span class="name">A New Journey Begins</span><span class="row">row 42</span>
           <span class="name">A New Journey Begins</span><span class="row">row 42</span>
-        </div>
+        </div> -->
       </div>
-    </div> -->
+    </div>
   </main>
 
   <footer>
