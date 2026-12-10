@@ -763,15 +763,17 @@ var App = (() => {
     }
 
     .message-container,
-    .tab-container,
-    .achievement-container {
+    .achievement-tab-container,
+    .achievement-container,
+    .version-tab-container {
       position: relative;
       isolation: isolate;
     }
 
     .message-container::before,
-    .tab-container::before,
-    .achievement-container::before {
+    .achievement-tab-container::before,
+    .achievement-container::before,
+    .version-tab-container::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -801,7 +803,6 @@ var App = (() => {
     .scroll-container {
       flex: 1;
       overflow-y: auto;
-      font-size: 12px;
       width: 84%;
       margin: 16px auto 24px;
       scrollbar-width: thin;
@@ -809,22 +810,28 @@ var App = (() => {
       scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
     }
 
+    .scroll-container:has(.version-tab-container) {
+      margin-top: 8px;
+    }
+
     .scroll-container:not(:has(> :not([hidden]))) {
       display: none;
     }
 
     .details-container {
+      font-size: 12px;
       width: 80vw;
       margin: 0 auto;
     }
 
-    .tab-container {
+    .achievement-tab-container {
+      width: 100%;
       display: inline-block;
       text-transform: uppercase;
-      width: 100%;
     }
 
     .achievement-container {
+      width: 100%;
       display: grid;
       text-align: left;
       grid-template-columns: 1fr auto;
@@ -836,6 +843,15 @@ var App = (() => {
     .row {
       font-size: 11px;
       color: rgba(255, 255, 255, 0.8);
+    }
+
+    .version-tab-container {
+      display: grid;
+      justify-content: center;
+      padding: 8px 0;
+      font-size: 13px;
+      margin: 0 auto;
+      text-align: left;
     }
 
     footer {
@@ -874,22 +890,30 @@ var App = (() => {
   <div id="method-data" data-payload="<?= payload ?>"></div>
 
   <header>
-    <h1 id="title"></h1>
+    <h1 id="title">No compatible tabs found</h1>
   </header>
 
   <main>
-    <div id="message" class="message-container"></div>
+    <div id="message" class="message-container">Your tracker has no tabs to import progress into. Make sure the tabs in both spreadsheets have these names:</div>
 
     <div class="scroll-container">
       <div id="details" class="details-container">
-        <!-- <div class="tab-container">V7 - Snezhnaya</div>
+        <div class="version-tab-container">V7 - Snezhnaya<br>
+          V6 - Nod-Krai<br>
+          V5 - Natlan<br>
+          V4 - Fontaine<br>
+          V3 - Sumeru<br>
+          V2 - Inazuma<br>
+          V1 - Mondstadt & Liyue<br>
+        </div>
+        <!-- <div class="achievement-tab-container">V7 - Snezhnaya</div>
         <div class="achievement-container">
           <span class="name">A New Journey</span><span class="row">row 42</span>
           <span class="name">A New Begins</span><span class="row">row 35</span>
           <span class="name">New Journey Begins</span><span class="row">row 12</span>
         </div>
 
-        <div class="tab-container">V7 - Snezhnaya</div>
+        <div class="achievement-tab-container">V7 - Snezhnaya</div>
         <div class="achievement-container">
           <span class="name">A New Begins</span><span class="row">row 6</span>
           <span class="name">A Journey Begins</span><span class="row">row 42</span>
@@ -897,13 +921,13 @@ var App = (() => {
           <span class="name">New New Journey Begins</span><span class="row">row 42</span>
         </div>
 
-        <div class="tab-container">V7 - Snezhnaya</div>
+        <div class="achievement-tab-container">V7 - Snezhnaya</div>
         <div class="achievement-container">
           <span class="name">A New Journey Begins</span><span class="row">row 42</span>
           <span class="name">A New Journey Begins</span><span class="row">row 42</span>
           <span class="name">A New Journey Begins</span><span class="row">row 42</span>
-        </div> -->
-      </div>
+        </div>
+      </div> -->
     </div>
   </main>
 
@@ -940,7 +964,7 @@ var App = (() => {
         title: 'Your tracker was updated',
         message: \`Some achievements couldn't be transferred. \`
           + 'Please check them off in your tracker manually. '
-          + 'You can copy the list below for reference:',
+          + 'You can copy them for reference.',
         untransferredAchievements: true
       },
       'update:no-updates-available': {
@@ -956,7 +980,7 @@ var App = (() => {
         title: 'Your progress was imported',
         message: \`Some achievements couldn't be transferred. \`
           + 'Please check them off in your tracker manually. '
-          + 'You can copy the list below for reference:',
+          + 'You can copy them for reference.',
         untransferredAchievements: true
       },
       'import:no-import-data-available': {
@@ -988,7 +1012,7 @@ var App = (() => {
     title.textContent = STATUSES[method].title
     message.textContent = STATUSES[method].message
 
-    function createAchievementList(achievements) {
+    function createAchievementDetails(achievements) {
       const tabs = new Map()
 
       achievements.forEach(({ tabName, srcRow, achievement }) => {
@@ -1023,6 +1047,18 @@ var App = (() => {
       })
     }
 
+    function createVersionTabDetails(versionTabs) {
+      const versionTabsContainer = document.createElement('div')
+      versionTabsContainer.className = 'version-tabs-container'
+
+      versionTabs.forEach((tabName, index) => {
+        versionTabsContainer.append(tabName)
+        versionTabsContainer.append(document.createElement('br'))
+      })
+
+      details.append(versionTabsContainer)
+    }
+
     google.script.run
       .withSuccessHandler((result) => {
         spinner.hidden = true
@@ -1033,7 +1069,11 @@ var App = (() => {
         message.textContent = status.message
 
         if (status.untransferredAchievements) {
-          createAchievementList(result.untransferredAchievements)
+          createAchievementDetails(result.untransferredAchievements)
+        }
+
+        if (status.versionTabs) {
+          createVersionTabDetails(result.versionTabs)
         }
       })
       .withFailureHandler((error) => {
