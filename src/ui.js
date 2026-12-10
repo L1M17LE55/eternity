@@ -18,7 +18,7 @@ export function showModal(method, ...args) {
   const template = HtmlService.createTemplate(modal)
   template.payload = JSON.stringify({ method, args })
   const html = template.evaluate()
-    .setWidth(560)
+    .setWidth(600)
     .setHeight(350)
   SpreadsheetApp.getUi().showModalDialog(html, '\u200B')
 }
