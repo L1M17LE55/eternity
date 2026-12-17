@@ -1028,13 +1028,12 @@ var App = (() => {
       'update:successful-with-warnings': {
         title: 'Your tracker was updated',
         message: \`Some achievements couldn't be transferred. \`
-          + 'Please check them off in your tracker manually. '
-          + 'You can copy them for reference.',
+          + 'You can copy the list below and check them off in your tracker manually.',
         untransferredAchievements: true
       },
       'update:no-updates-available': {
         title: 'Your tracker is up to date',
-        message: 'Come back to check for updates later.'
+        message: \`You're on the latest version. Check back later for new updates.\`
       },
       // Import
       'import:successful': {
@@ -1044,14 +1043,13 @@ var App = (() => {
       'import:successful-with-warnings': {
         title: 'Your progress was imported',
         message: \`Some achievements couldn't be transferred. \`
-          + 'Please check them off in your tracker manually. '
-          + 'You can copy them for reference.',
+          + 'You can copy the list below and check them off in your tracker manually.',
         untransferredAchievements: true
       },
       'import:no-import-data-available': {
         title: 'No achievements found',
         message: 'Make sure both of your spreadsheets follow the layout:\\n'
-          + '- checkboxes in column A,\\n- achievement names in column B.'
+          + '- Checkboxes in column A\\n- Achievement names in column B'
       },
       'import:no-valid-tabs-in-current': {
         title: 'No tabs found',
