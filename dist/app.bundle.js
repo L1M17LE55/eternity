@@ -687,7 +687,7 @@ var App = (() => {
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
 
   <style>
     * {
@@ -785,20 +785,57 @@ var App = (() => {
     }
 
     #details {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
       flex: 1;
-      flex-direction: column;
       gap: 8px;
       width: 82%;
       margin: 8px auto 24px;
       overflow-y: auto;
       scrollbar-width: thin;
       scrollbar-gutter: stable both-edges;
-      scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+      scrollbar-color: rgba(175, 142, 193, 0.3) transparent;
       font-size: 12px;
 
       &:not(:has(> :not([hidden]))) {
         display: none;
+      }
+
+      button,
+      >.untransferred-tab:first-of-type {
+        grid-row: 1;
+        grid-column: 1;
+      }
+
+      button {
+        position: sticky;
+        top: 0px;
+        z-index: 2;
+        width: 48px;
+        justify-self: end;
+        margin-right: 24px;
+        border: 1px solid rgba(0, 0, 0, 0.3);
+        border-radius: 16px;
+        background-color: rgba(175, 142, 193, 0.5);
+        backdrop-filter: blur(4px);
+        font-family: inherit;
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(0, 0, 0, 0.7);
+        text-box: trim-both cap alphabetic;
+        cursor: pointer;
+        transition: 0.25s ease;
+
+        &:hover {
+          background-color: rgba(175, 142, 193, 0.7);
+        }
+
+        &:active {
+          transform: scale(0.95);
+        }
       }
 
       .untransferred-tab {
@@ -823,6 +860,7 @@ var App = (() => {
         .row {
           font-size: 11px;
           color: rgba(255, 255, 255, 0.8);
+          text-align: center;
         }
       }
 
@@ -836,7 +874,6 @@ var App = (() => {
     }
 
     footer {
-      position: relative;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -844,54 +881,38 @@ var App = (() => {
       height: 48px;
 
       #spinner {
-        position: absolute;
         width: 36px;
         height: 36px;
         animation: spin 1.5s linear infinite;
       }
 
-      .button-container {
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
-        align-items: center;
-        width: 100%;
-
-        #ok {
-          grid-column: 2;
-        }
-
-        #copy {
-          grid-column: 3;
-          justify-self: end;
-        }
-      }
-
       button {
-        width: 88px;
-        padding: 4px 4px 6px 4px;
-        border: none;
+        width: 80px;
+        height: 32px;
+        border: 2px solid #af8ec1;
         border-radius: 16px;
-        background-color: rgba(175, 142, 193, 0.7);
+        background-color: none;
         font-family: inherit;
         font-size: 15px;
         font-weight: 700;
         letter-spacing: 0.2em;
         text-transform: uppercase;
-        color: #ffffff;
-        text-shadow: 0 0 6px #ffffff;
+        color: #af8ec1;
+        text-box: trim-both cap alphabetic;
         cursor: pointer;
         transition: 0.25s ease;
 
         &:hover {
-          background-color: rgba(175, 142, 193, 0.9);
+          background-color: #af8ec1;
+          color: rgba(255, 255, 255, 1);
           text-shadow:
-            0 0 2px rgba(255, 255, 255, 1),
-            0 0 6px rgba(255, 255, 255, 1),
-            0 0 12px rgba(255, 255, 255, 1);
+            0 0 3px #ffffff,
+            0 0 6px #ffffff,
+            0 0 12px #ffffff;
         }
 
         &:active {
-          background-color: rgba(175, 142, 193, 1);
+          background-color: color-mix(in srgb, #af8ec1, black 10%);
           transform: scale(0.95);
         }
       }
@@ -976,18 +997,16 @@ var App = (() => {
 
   <main>
     <p id="message" class="frosted-glass"></p>
-    <div id="details"></div>
+    <div id="details">
+      <button id="copy" hidden>Copy</button>
+    </div>
   </main>
 
   <footer>
     <svg id="spinner" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314.09 314.09">
       <path fill="#af8ec1" d="M270,217.38l0,0a127.47,127.47,0,0,1-160.49,57.53c.77.05,43.6,2.93,57.78-7.87,0,0-69.5-8.18-68.47-83.46,0,0,8.51,14.64,23.84,14.64s25.89-18.39,25.89-36.45-21.46-41.22-45.65-41.22S38.61,141.08,47.78,221.07A127.39,127.39,0,0,1,80.21,56.12C79.26,57.54,55.83,92.51,58,110c0,0,42-56,106.57-17.28,0,0-17,0-24.65,13.26s2.9,31.62,18.51,40.69,46.43,2.15,58.58-18.76S231.57,62,157.81,29.71h.05A127.36,127.36,0,0,1,283.55,136.58c-.62-1.17-20.39-38.71-36.9-45.1.42.93,28.88,63.79-35.34,102,0,0,8-14.92,0-28s-29.22-12.45-44.61-3-23.9,39.85-11.26,60.47S206.61,267,270,217.38Z"/>
     </svg>
-
-    <div class="button-container">
-      <button id="ok" hidden>OK</button>
-      <button id="copy" hidden>Copy</button>
-    </div>
+    <button id="ok" hidden>OK</button>
   </footer>
 
   <script>
@@ -1031,8 +1050,8 @@ var App = (() => {
       },
       'import:no-import-data-available': {
         title: 'No achievements found',
-        message: 'Make sure both of your spreadsheets follow the layout:'
-          + 'checkboxes in column A, achievement names in column B.'
+        message: 'Make sure both of your spreadsheets follow the layout:\\n'
+          + '- checkboxes in column A,\\n- achievement names in column B.'
       },
       'import:no-valid-tabs-in-current': {
         title: 'No tabs found',
