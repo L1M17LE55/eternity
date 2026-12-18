@@ -3,15 +3,16 @@ import sidebar from './html/sidebar.html'
 import modal from './html/modal.html'
 import config from './config.json'
 
-const { TEMPLATE_TRACKER_ID } = config
+const { TEMPLATE_TRACKER_ID, HUB_NAME, VERSION_CELL } = config
 
 const getBranch = () => PropertiesService.getScriptProperties().getProperty('BRANCH') || 'main'
+const getTemplateVersion = () => SpreadsheetApp.openById(TEMPLATE_TRACKER_ID).getSheetByName(HUB_NAME).getRange(VERSION_CELL).getDisplayValue()
 
 export function showSidebar() {
   const template = HtmlService.createTemplate(sidebar)
   template.branch = getBranch()
   template.bundleVersion = metadata.bundleVersion
-  template.trackerVersion = metadata.trackerVersion
+  template.templateVersion = getTemplateVersion()
 
   const html = template.evaluate().setTitle('\u200B')
   SpreadsheetApp.getUi().showSidebar(html)

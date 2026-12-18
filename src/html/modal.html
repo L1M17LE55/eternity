@@ -186,7 +186,7 @@
         }
       }
 
-      .version-tabs {
+      .region-tabs {
         display: grid;
         justify-content: center;
         padding: 4px 24px;
@@ -377,13 +377,13 @@
         title: 'No tabs found',
         message: 'Your tracker has no tabs to import progress into. '
           + 'Make sure the tabs in both spreadsheets have these names:',
-        versionTabs: true
+        regionTabs: true
       },
       'import:no-valid-tabs-in-source': {
         title: 'No tabs found',
         message: 'Your old checklist has no tabs to import progress from. '
           + 'Make sure the tabs in both spreadsheets have these names:',
-        versionTabs: true
+        regionTabs: true
       }
     }
 
@@ -434,11 +434,11 @@
       })
     }
 
-    function renderVersionTabs(versionTabs) {
+    function renderRegionTabs(regionTabs) {
       const tabList = document.createElement('div')
-      tabList.className = 'version-tabs frosted-glass'
+      tabList.className = 'region-tabs frosted-glass'
 
-      versionTabs.forEach((tabName) => {
+      regionTabs.forEach((tabName) => {
         tabList.append(tabName)
         tabList.append(document.createElement('br'))
       })
@@ -476,8 +476,8 @@
           copyButton.hidden = false
         }
 
-        if (status.versionTabs) {
-          renderVersionTabs(result.versionTabs)
+        if (status.regionTabs) {
+          renderRegionTabs(result.regionTabs)
         }
 
         spinner.setAttribute('hidden', '')

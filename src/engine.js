@@ -7,7 +7,7 @@
 
 import config from './config.json'
 
-const { TEMPLATE_TRACKER_ID, HUB_NAME, VERSION_TABS } = config
+const { TEMPLATE_TRACKER_ID, HUB_NAME, REGION_TABS } = config
 
 export function updateTracker() {
   const currentTracker = SpreadsheetApp.getActiveSpreadsheet()
@@ -79,13 +79,13 @@ export function updateTracker() {
 export function importProgress(sourceTrackerId) {
   const currentTracker = SpreadsheetApp.getActiveSpreadsheet()
   const sourceTracker = SpreadsheetApp.openById(sourceTrackerId)
-  const sourceTabMap = createTabMap_(sourceTracker, VERSION_TABS)
+  const sourceTabMap = createTabMap_(sourceTracker, REGION_TABS)
   const sourceTabs = Object.keys(sourceTabMap)
   if (sourceTabs.length === 0) {
     return {
       op: 'import',
       status: 'no-valid-tabs-in-source',
-      versionTabs: VERSION_TABS
+      regionTabs: REGION_TABS
     }
   }
 
@@ -95,7 +95,7 @@ export function importProgress(sourceTrackerId) {
     return {
       op: 'import',
       status: 'no-valid-tabs-in-current',
-      versionTabs: VERSION_TABS
+      regionTabs: REGION_TABS
     }
   }
 
@@ -150,7 +150,7 @@ function diffTabs_(currentTabMap, templateTabMap) {
   const missingTabs = []
   const outdatedTabs = []
 
-  VERSION_TABS.forEach((tabName) => {
+  REGION_TABS.forEach((tabName) => {
     const tab = currentTabMap[tabName]
     if (!tab) {
       missingTabs.push(tabName)
@@ -349,10 +349,10 @@ function getBackupsToDelete_(backups, untransferredAchievements) {
  * @param {Tracker} currentTracker
  */
 function syncTabPosition_(currentTracker) {
-  const currentTabMap = createTabMap_(currentTracker, VERSION_TABS)
+  const currentTabMap = createTabMap_(currentTracker, REGION_TABS)
   let position = 1
 
-  VERSION_TABS.toReversed().forEach((tabName) => {
+  REGION_TABS.toReversed().forEach((tabName) => {
     currentTracker.setActiveSheet(currentTabMap[tabName])
     currentTracker.moveActiveSheet(position++)
   })

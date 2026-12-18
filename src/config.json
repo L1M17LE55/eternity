@@ -1,7 +1,8 @@
 {
   "TEMPLATE_TRACKER_ID": "18fYzPwB-_81qwOX1-mYxnEEMM5oo-vCeqhC8LIwxXWw",
   "HUB_NAME": "Home",
-  "VERSION_TABS": [
+  "VERSION_CELL": "A4",
+  "REGION_TABS": [
     "V1 - Mondstadt & Liyue",
     "V2 - Inazuma",
     "V3 - Sumeru",
