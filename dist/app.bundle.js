@@ -1,7 +1,7 @@
 /* APP_METADATA
 {
   "nexusVersion": "1.0.0-beta.1",
-  "bundleVersion": "1.0.0-beta.1"
+  "bundleVersion": "1.0.0-beta.2"
 }
 */
 var App = (() => {
@@ -302,7 +302,7 @@ var App = (() => {
   // src/metadata.json
   var metadata_default = {
     nexusVersion: "1.0.0-beta.1",
-    bundleVersion: "1.0.0-beta.1"
+    bundleVersion: "1.0.0-beta.2"
   };
 
   // src/html/sidebar.html
