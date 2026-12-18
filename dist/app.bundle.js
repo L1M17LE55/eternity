@@ -1,8 +1,7 @@
 /* APP_METADATA
 {
   "nexusVersion": "1.0.0-beta.1",
-  "bundleVersion": "1.0.0-beta.1",
-  "trackerVersion": "7.2.0"
+  "bundleVersion": "1.0.0-beta.1"
 }
 */
 var App = (() => {
@@ -42,7 +41,8 @@ var App = (() => {
   var config_default = {
     TEMPLATE_TRACKER_ID: "18fYzPwB-_81qwOX1-mYxnEEMM5oo-vCeqhC8LIwxXWw",
     HUB_NAME: "Home",
-    VERSION_TABS: [
+    VERSION_CELL: "A4",
+    REGION_TABS: [
       "V1 - Mondstadt & Liyue",
       "V2 - Inazuma",
       "V3 - Sumeru",
@@ -54,7 +54,7 @@ var App = (() => {
   };
 
   // src/engine.js
-  var { TEMPLATE_TRACKER_ID, HUB_NAME, VERSION_TABS } = config_default;
+  var { TEMPLATE_TRACKER_ID, HUB_NAME, REGION_TABS } = config_default;
   function updateTracker() {
     const currentTracker = SpreadsheetApp.getActiveSpreadsheet();
     if (currentTracker.getId() === TEMPLATE_TRACKER_ID) {
@@ -115,13 +115,13 @@ var App = (() => {
   function importProgress(sourceTrackerId) {
     const currentTracker = SpreadsheetApp.getActiveSpreadsheet();
     const sourceTracker = SpreadsheetApp.openById(sourceTrackerId);
-    const sourceTabMap = createTabMap_(sourceTracker, VERSION_TABS);
+    const sourceTabMap = createTabMap_(sourceTracker, REGION_TABS);
     const sourceTabs = Object.keys(sourceTabMap);
     if (sourceTabs.length === 0) {
       return {
         op: "import",
         status: "no-valid-tabs-in-source",
-        versionTabs: VERSION_TABS
+        regionTabs: REGION_TABS
       };
     }
     const currentTabMap = createTabMap_(currentTracker, sourceTabs);
@@ -130,7 +130,7 @@ var App = (() => {
       return {
         op: "import",
         status: "no-valid-tabs-in-current",
-        versionTabs: VERSION_TABS
+        regionTabs: REGION_TABS
       };
     }
     const { tabsWithProgress } = splitTabsByProgress_(currentTabs, sourceTabMap);
@@ -163,7 +163,7 @@ var App = (() => {
   function diffTabs_(currentTabMap, templateTabMap) {
     const missingTabs = [];
     const outdatedTabs = [];
-    VERSION_TABS.forEach((tabName) => {
+    REGION_TABS.forEach((tabName) => {
       const tab = currentTabMap[tabName];
       if (!tab) {
         missingTabs.push(tabName);
@@ -274,9 +274,9 @@ var App = (() => {
     );
   }
   function syncTabPosition_(currentTracker) {
-    const currentTabMap = createTabMap_(currentTracker, VERSION_TABS);
+    const currentTabMap = createTabMap_(currentTracker, REGION_TABS);
     let position = 1;
-    VERSION_TABS.toReversed().forEach((tabName) => {
+    REGION_TABS.toReversed().forEach((tabName) => {
       currentTracker.setActiveSheet(currentTabMap[tabName]);
       currentTracker.moveActiveSheet(position++);
     });
@@ -302,8 +302,7 @@ var App = (() => {
   // src/metadata.json
   var metadata_default = {
     nexusVersion: "1.0.0-beta.1",
-    bundleVersion: "1.0.0-beta.1",
-    trackerVersion: "7.2.0"
+    bundleVersion: "1.0.0-beta.1"
   };
 
   // src/html/sidebar.html
@@ -574,7 +573,7 @@ var App = (() => {
       <button id="update-tracker">Update tracker</button>
       <p>
         Click "Update tracker" to get the latest changes from the template.<br>
-        Current template version: <?= trackerVersion ?>
+        Current template version: <?= templateVersion ?>
       </p>
     </div>
 
@@ -864,7 +863,7 @@ var App = (() => {
         }
       }
 
-      .version-tabs {
+      .region-tabs {
         display: grid;
         justify-content: center;
         padding: 4px 24px;
@@ -1055,13 +1054,13 @@ var App = (() => {
         title: 'No tabs found',
         message: 'Your tracker has no tabs to import progress into. '
           + 'Make sure the tabs in both spreadsheets have these names:',
-        versionTabs: true
+        regionTabs: true
       },
       'import:no-valid-tabs-in-source': {
         title: 'No tabs found',
         message: 'Your old checklist has no tabs to import progress from. '
           + 'Make sure the tabs in both spreadsheets have these names:',
-        versionTabs: true
+        regionTabs: true
       }
     }
 
@@ -1112,11 +1111,11 @@ var App = (() => {
       })
     }
 
-    function renderVersionTabs(versionTabs) {
+    function renderRegionTabs(regionTabs) {
       const tabList = document.createElement('div')
-      tabList.className = 'version-tabs frosted-glass'
+      tabList.className = 'region-tabs frosted-glass'
 
-      versionTabs.forEach((tabName) => {
+      regionTabs.forEach((tabName) => {
         tabList.append(tabName)
         tabList.append(document.createElement('br'))
       })
@@ -1154,8 +1153,8 @@ var App = (() => {
           copyButton.hidden = false
         }
 
-        if (status.versionTabs) {
-          renderVersionTabs(result.versionTabs)
+        if (status.regionTabs) {
+          renderRegionTabs(result.regionTabs)
         }
 
         spinner.setAttribute('hidden', '')
@@ -1177,13 +1176,14 @@ var App = (() => {
 `;
 
   // src/ui.js
-  var { TEMPLATE_TRACKER_ID: TEMPLATE_TRACKER_ID2 } = config_default;
+  var { TEMPLATE_TRACKER_ID: TEMPLATE_TRACKER_ID2, HUB_NAME: HUB_NAME2, VERSION_CELL } = config_default;
   var getBranch = () => PropertiesService.getScriptProperties().getProperty("BRANCH") || "main";
+  var getTemplateVersion = () => SpreadsheetApp.openById(TEMPLATE_TRACKER_ID2).getSheetByName(HUB_NAME2).getRange(VERSION_CELL).getDisplayValue();
   function showSidebar() {
     const template = HtmlService.createTemplate(sidebar_default);
     template.branch = getBranch();
     template.bundleVersion = metadata_default.bundleVersion;
-    template.trackerVersion = metadata_default.trackerVersion;
+    template.templateVersion = getTemplateVersion();
     const html = template.evaluate().setTitle("\u200B");
     SpreadsheetApp.getUi().showSidebar(html);
   }
