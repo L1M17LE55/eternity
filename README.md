@@ -4,11 +4,11 @@ An extension for the Genshin Impact [Achievement Tracker](https://docs.google.co
 
 ## What is the Achievement Tracker?
 
-Created in 2023, the Achievement Tracker (AT) is a Google Sheets checklist for tracking Genshin Impact Wonders of the World hidden achievements.
+Created in 2023, the Achievement Tracker is a Google Sheets checklist for tracking Genshin Impact Wonders of the World hidden achievements.
 
-With every game patch, the AT template is updated to include the latest achievements, which players can then carry over into their own AT copies.
+With every game patch, the tracker template is updated to include the latest achievements, which players can then carry over into their own copies.
 
-Throughout the years, the AT has significantly evolved and gained its own userbase.
+Throughout the years, the tracker has significantly evolved and gained its own userbase.
 
 ## The purpose of Eternity
 
@@ -16,13 +16,13 @@ Eternity was created to eliminate the need for manual updates. Previously, every
 
 ### Features
 
-- **Update tracker.** Get the latest template updates for your personal AT copy.
-- **Import progress.** Transfer achievement progress from your old AT copy.
+- **Update tracker.** Get the latest template updates for your personal tracker copy.
+- **Import progress.** Transfer achievement progress from your old tracker copy.
 - **Custom UI.** Animated Genshin Impact-themed interface integrated directly into Google Sheets.
 
 ## How it works
 
-The AT has a bound Google Apps Script. When a copy of the AT is made, the script is copied along with it.
+The tracker has a bound Google Apps Script. When a copy of the tracker is made, the script is copied along with it.
 
 The script is a lightweight [Gateway](https://script.google.com/u/0/home/projects/1BsvwKNZxZX-eFTmu39Je5rz4mRE_Vjk-FvG3R8xrX4gw9LO33X9wZI21/edit), whose job is to fetch and store [Nexus](src/nexus.js) and serve as a bridge between the HTML interface and the backend.
 
